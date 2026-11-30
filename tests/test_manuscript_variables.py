@@ -79,8 +79,8 @@ def test_load_mission_config_missing(tmp_path: Path) -> None:
 
 
 def test_load_mission_config_not_mapping(tmp_path: Path) -> None:
-    manuscript = tmp_path / "manuscript"
-    manuscript.mkdir()
+    manuscript = tmp_path / "docs/manuscript"
+    manuscript.mkdir(parents=True)
     (manuscript / "config.yaml").write_text("- a\n- b\n", encoding="utf-8")
     with pytest.raises(ValueError):
         load_mission_config(tmp_path)
@@ -136,9 +136,9 @@ def test_generate_variables_requires_a_committed_date(
     project_root: Path, tmp_path: Path
 ) -> None:
     """A missing ``paper.date`` is an error, never a silent clock read."""
-    manuscript = tmp_path / "manuscript"
-    manuscript.mkdir()
-    source = (project_root / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+    manuscript = tmp_path / "docs/manuscript"
+    manuscript.mkdir(parents=True)
+    source = (project_root / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8")
     config = yaml.safe_load(source)
     config["paper"].pop("date", None)
     (manuscript / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -163,10 +163,10 @@ def test_manuscript_date_normalises_yaml_scalar_forms(
     ``datetime.datetime`` respectively; the rendered manuscript must not
     depend on which one the config happens to use.
     """
-    manuscript = tmp_path / "manuscript"
-    manuscript.mkdir()
+    manuscript = tmp_path / "docs/manuscript"
+    manuscript.mkdir(parents=True)
     config = yaml.safe_load(
-        (project_root / "manuscript" / "config.yaml").read_text(encoding="utf-8")
+        (project_root / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8")
     )
     config["paper"].pop("date", None)
     text = yaml.safe_dump(config) + "\n"
@@ -181,7 +181,7 @@ def test_manuscript_tokens_all_generated(project_root: Path) -> None:
     variables = generate_variables(project_root)
     token_re = re.compile(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")
     missing: list[str] = []
-    for section in sorted((project_root / "manuscript").glob("[0-9]*.md")):
+    for section in sorted((project_root / "docs/manuscript").glob("[0-9]*.md")):
         tokens = token_re.findall(section.read_text(encoding="utf-8"))
         missing.extend(
             f"{section.name}: {token}" for token in tokens if token not in variables
@@ -213,7 +213,7 @@ def test_no_hand_authored_numbers_in_claim_sections(project_root: Path) -> None:
     """
     offenders: list[str] = []
     for name in CLAIM_SECTIONS:
-        text = (project_root / "manuscript" / name).read_text(encoding="utf-8")
+        text = (project_root / "docs/manuscript" / name).read_text(encoding="utf-8")
         stripped = _TOKEN_SPAN.sub(" ", text)
         stripped = _LINK_SPAN.sub(" ", stripped)
         stripped = _CODE_SPAN.sub(" ", stripped)
@@ -230,7 +230,7 @@ def test_claim_section_gate_would_catch_a_hand_authored_number(
     Injecting a bare numeral into a copy of the results section must make the
     same scan report an offender.
     """
-    text = (project_root / "manuscript" / "03_results.md").read_text(encoding="utf-8")
+    text = (project_root / "docs/manuscript" / "03_results.md").read_text(encoding="utf-8")
     poisoned = text.replace(
         "{{MEDIA_BELIEF_SHARE_PCT}}% belief share", "57.5% belief share"
     )
@@ -250,7 +250,7 @@ def test_every_generated_token_is_used_by_the_manuscript(project_root: Path) -> 
     """
     variables = generate_variables(project_root)
     used: set[str] = set()
-    for section in sorted((project_root / "manuscript").glob("[0-9]*.md")):
+    for section in sorted((project_root / "docs/manuscript").glob("[0-9]*.md")):
         used.update(
             re.findall(
                 r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}", section.read_text(encoding="utf-8")
@@ -269,8 +269,8 @@ def test_generate_variables_rejects_missing_paper_mapping() -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         root = _P(tmp)
-        (root / "manuscript").mkdir()
-        (root / "manuscript" / "config.yaml").write_text(
+        (root / "docs/manuscript").mkdir(parents=True)
+        (root / "docs/manuscript" / "config.yaml").write_text(
             "paper: not-a-mapping\nauthors: []\n", encoding="utf-8"
         )
         with pytest.raises(ValueError, match="paper"):

@@ -9,12 +9,12 @@ must be versioned lives under `output/`.
 |---|---|---|
 | `output/data/manuscript_variables.json` | `scripts/z_generate_manuscript_variables.py` | manuscript injection |
 | `output/manuscript/*.md` | `scripts/z_generate_manuscript_variables.py` | rendered PDF / review |
-| `output/figures/disinformation_propagation.png` | `src/tomorrow_never_dies/figures.py` | `manuscript/03_results.md` |
-| `output/figures/narrative_control.png` | `src/tomorrow_never_dies/figures.py` | `manuscript/03_results.md` |
-| `output/figures/stealth_detection.png` | `src/tomorrow_never_dies/figures.py` | `manuscript/03_results.md` |
-| `output/figures/waveform_pulse_compression.png` | `src/tomorrow_never_dies/figures.py` | `manuscript/03_results.md` |
-| `output/figures/gps_denial.png` | `src/tomorrow_never_dies/figures.py` | `manuscript/03_results.md` |
-| `output/figures/raim_detection.png` | `src/tomorrow_never_dies/figures.py` | `manuscript/03_results.md` |
+| `output/figures/disinformation_propagation.png` | `src/tomorrow_never_dies/figures.py` | `docs/manuscript/03_results.md` |
+| `output/figures/narrative_control.png` | `src/tomorrow_never_dies/figures.py` | `docs/manuscript/03_results.md` |
+| `output/figures/stealth_detection.png` | `src/tomorrow_never_dies/figures.py` | `docs/manuscript/03_results.md` |
+| `output/figures/waveform_pulse_compression.png` | `src/tomorrow_never_dies/figures.py` | `docs/manuscript/03_results.md` |
+| `output/figures/gps_denial.png` | `src/tomorrow_never_dies/figures.py` | `docs/manuscript/03_results.md` |
+| `output/figures/raim_detection.png` | `src/tomorrow_never_dies/figures.py` | `docs/manuscript/03_results.md` |
 
 ## Regeneration
 
@@ -36,7 +36,7 @@ token, `PYTHON_VERSION`, is read from the running interpreter
 (`sys.version_info`), so the resolved manuscript differs between a 3.12 and a
 3.14 run. Nothing else in `output/` depends on the environment, and nothing at
 all depends on the moment of the run: there is no generation timestamp. The
-manuscript's date is `paper.date` from `manuscript/config.yaml`, a committed
+manuscript's date is `paper.date` from `docs/manuscript/config.yaml`, a committed
 value that only changes when someone edits it.
 
 This is enforced, not asserted:

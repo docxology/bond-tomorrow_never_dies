@@ -38,7 +38,7 @@ from tomorrow_never_dies.scenario import (
 __all__ = ["generate_variables", "load_mission_config"]
 
 #: The manuscript config file this module reads (relative to project root).
-CONFIG_RELPATH = Path("manuscript") / "config.yaml"
+CONFIG_RELPATH = Path("docs/manuscript") / "config.yaml"
 
 
 def load_mission_config(project_root: Path | str) -> dict[str, Any]:

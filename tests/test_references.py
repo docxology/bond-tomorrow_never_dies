@@ -24,7 +24,7 @@ def _strip_braces(value: str) -> str:
 
 
 def _bib_entries(project_root: Path) -> dict[str, dict[str, str]]:
-    text = (project_root / "manuscript" / "references.bib").read_text(encoding="utf-8")
+    text = (project_root / "docs/manuscript" / "references.bib").read_text(encoding="utf-8")
     entries: dict[str, dict[str, str]] = {}
     for _kind, key, body in BIB_ENTRY.findall(text):
         fields = {
@@ -47,7 +47,7 @@ def _first_surname(entry: dict[str, str]) -> str:
 
 
 def _numbered_entries(project_root: Path) -> list[str]:
-    text = (project_root / "manuscript" / "99_references.md").read_text(
+    text = (project_root / "docs/manuscript" / "99_references.md").read_text(
         encoding="utf-8"
     )
     return [body for _number, body in NUMBERED_ITEM.findall(text)]
@@ -88,7 +88,7 @@ def test_bibliography_and_bibtex_agree(project_root: Path) -> None:
 
 
 def test_numbered_references_are_sequential(project_root: Path) -> None:
-    text = (project_root / "manuscript" / "99_references.md").read_text(
+    text = (project_root / "docs/manuscript" / "99_references.md").read_text(
         encoding="utf-8"
     )
     numbers = [int(n) for n, _ in NUMBERED_ITEM.findall(text)]

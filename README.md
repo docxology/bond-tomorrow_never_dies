@@ -115,7 +115,7 @@ orchestrator consume it across the whole fleet. Depth goes inside the methods.
 * **Pure domain core** (the six concept modules + `scenario.py`): stdlib +
   numpy only — no `infrastructure.*`, no `bond_api`, no matplotlib. Enforced
   by `tests/test_package_surface.py`, not by convention: the scanned set is
-  read from `manuscript/layer_contract.yaml`, so all seven modules —
+  read from `docs/manuscript/layer_contract.yaml`, so all seven modules —
   `scenario.py` included — are actually grepped.
 * **`mission.py`**: the single `bond_api` adapter + gadget registration.
 * **`scripts/`**: thin orchestrators, one per mission phase — no math.
@@ -140,9 +140,9 @@ Doctrine: [`docs/testing_philosophy.md`](docs/testing_philosophy.md).
 
 ## Manuscript
 
-Numbered sections `00`–`07` plus `99_references.md` under `manuscript/`.
+Numbered sections `00`–`07` plus `99_references.md` under `docs/manuscript/`.
 Every metric — and every scenario *parameter* — is a `{{TOKEN}}` injected from
-`manuscript/config.yaml` and `src/tomorrow_never_dies/manuscript_variables.py`.
+`docs/manuscript/config.yaml` and `src/tomorrow_never_dies/manuscript_variables.py`.
 The raw sections contain no numbers at all, which is what makes a stale number
 impossible to ship. Resolve them with
 `scripts/z_generate_manuscript_variables.py`.
