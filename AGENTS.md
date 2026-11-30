@@ -46,7 +46,7 @@ The module list is not maintained by hand: `CONCEPTS` in
 `src/tomorrow_never_dies/__init__.py` declares it and
 `tests/test_package_surface.py` pins it against the files on disk.
 
-## Layer contract (also declared in `manuscript/layer_contract.yaml`)
+## Layer contract (also declared in `docs/manuscript/layer_contract.yaml`)
 
 | Surface | Modules | Rule |
 |---|---|---|
@@ -109,7 +109,7 @@ gate or that generated file instead.
 
 ## Manuscript
 
-Metrics in `manuscript/` are injected `{{TOKEN}}`s from `config.yaml` plus
+Metrics in `docs/manuscript/` are injected `{{TOKEN}}`s from `config.yaml` plus
 `src/tomorrow_never_dies/scenario.py` via `manuscript_variables.py` — never
 hand-authored. Scenario *parameters* are tokenized too, so the
 experimental-setup section is generated rather than transcribed. Three tests

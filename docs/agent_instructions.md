@@ -41,7 +41,7 @@ rewrites the setup section instead of silently contradicting it.
 Three live gates in `tests/test_manuscript_variables.py` enforce this:
 
 * `test_manuscript_tokens_all_generated` — every token used in
-  `manuscript/[0-9]*.md` resolves.
+  `docs/manuscript/[0-9]*.md` resolves.
 * `test_every_generated_token_is_used_by_the_manuscript` — no orphan tokens.
 * `test_no_hand_authored_numbers_in_claim_sections` — no bare numerals in
   `00_abstract.md`, `03_results.md`, or `04_conclusion.md`. Methodology and
