@@ -16,7 +16,7 @@ never import `bond_api`, `infrastructure.*`, or matplotlib, which is why the
 science core stays usable when the BOND protocol package is not installed.
 `tests/test_package_surface.py::test_pure_core_imports_no_bond_api_or_infrastructure`
 enforces that by reading the source, not by convention — over the module list
-declared in `manuscript/layer_contract.yaml`, which is the six concepts plus
+declared in `docs/manuscript/layer_contract.yaml`, which is the six concepts plus
 `scenario.py`.
 
 ## Layers
@@ -121,7 +121,7 @@ satellite carries it and there is no honest default.
 * **`mission.py`** — the BOND-API adapter (see below).
 * **`manuscript_variables.py`** — `_format_params` (scenario *inputs*) and
   `_format_metrics` (scenario *results*) build the `{{TOKEN}}` map;
-  `load_mission_config` reads identity from `manuscript/config.yaml`.
+  `load_mission_config` reads identity from `docs/manuscript/config.yaml`.
 * **`figures.py`** — six deterministic figures, one per concept, matplotlib
   pinned to `Agg`. Each is produced by a pure `build_*` returning the Figure;
   `render_figures` pairs `FIGURE_BUILDERS` with `FIGURE_FILENAMES` and writes

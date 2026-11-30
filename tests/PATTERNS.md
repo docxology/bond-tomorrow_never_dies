@@ -32,6 +32,6 @@ CLIs are exercised end-to-end with `sys.executable` and `cwd=project_root`
 
 ## Live manuscript gate
 
-`test_manuscript_tokens_all_generated` scans `manuscript/[0-9]*.md` for
+`test_manuscript_tokens_all_generated` scans `docs/manuscript/[0-9]*.md` for
 `{{TOKEN}}`s and asserts each exists in `generate_variables()` — it fails if
 prose ever introduces an ungenerated token.

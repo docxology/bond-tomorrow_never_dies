@@ -66,6 +66,6 @@ uv run mypy src/
 
 The import-purity grep above is a convenience; the binding check is
 `tests/test_package_surface.py`, which reads the module list from
-`manuscript/layer_contract.yaml` (the six concepts *plus* `scenario.py`)
+`docs/manuscript/layer_contract.yaml` (the six concepts *plus* `scenario.py`)
 instead of a hand-maintained path list, so it cannot go stale when a module
 is added.

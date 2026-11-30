@@ -40,7 +40,7 @@ def main() -> int:
 
     figures = render_figures(project_root)
 
-    manuscript_dir = project_root / "manuscript"
+    manuscript_dir = project_root / "docs/manuscript"
     resolved_dir = project_root / "output" / "manuscript"
     resolved_dir.mkdir(parents=True, exist_ok=True)
     sections = sorted(manuscript_dir.glob("[0-9]*.md"))
