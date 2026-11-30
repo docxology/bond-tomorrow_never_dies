@@ -30,7 +30,7 @@ git status --short                                                       # clean
 ```
 
 Live test count and achieved coverage are tracked in
-[`docs/_generated/COUNTS.md`](../docs/_generated/COUNTS.md), not hardcoded in
+[`docs/_generated/COUNTS.md`](../_generated/COUNTS.md), not hardcoded in
 this manuscript.
 
 ## Artifacts
