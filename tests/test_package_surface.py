@@ -37,7 +37,7 @@ def _project_root() -> Path:
 
 
 def _contract() -> dict:
-    path = _project_root() / "manuscript" / "layer_contract.yaml"
+    path = _project_root() / "docs/manuscript" / "layer_contract.yaml"
     loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert isinstance(loaded, dict)
     return loaded

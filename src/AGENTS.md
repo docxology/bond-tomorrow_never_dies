@@ -16,7 +16,7 @@ The importable logic for the CARVER mission package. Modules are split into a
 | `gnss_integrity.py` | `chi_square_cdf`/`ppf`, `parity_matrix`, `test_statistic`, `raim_threshold`, `slopes`, `protection_levels`, `parity_projection_factors`, `detection_probability` (requires a per-satellite projection factor), `integrity_availability` | Pure domain core (RAIM) |
 | `scenario.py` | `run_carver_scenario`, `scenario_metrics`, `canonical_input_hash` | Canonical deterministic run (six blocks) |
 | `mission.py` | `MissionProvider` (CARVER), `GADGETS`, `register_gadgets`, `GADGET_REGISTRY` | Protocol adapter (imports `bond_api`) |
-| `manuscript_variables.py` | `load_mission_config`, `generate_variables` | Workflow (reads `manuscript/config.yaml`) |
+| `manuscript_variables.py` | `load_mission_config`, `generate_variables` | Workflow (reads `docs/manuscript/config.yaml`) |
 | `figures.py` | `render_figures` + six per-concept generators | Workflow (matplotlib) |
 
 ## Rules

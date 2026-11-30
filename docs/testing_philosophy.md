@@ -110,6 +110,6 @@ They prove the implementations are internally consistent, deterministic, and
 match the closed forms and known values they claim to. They do not validate
 the models against measured radar returns, real GNSS logs, or observed
 opinion data — CARVER is a didactic mission model, and
-[`../manuscript/07_scope_and_related_work.md`](../manuscript/07_scope_and_related_work.md)
+[`manuscript/07_scope_and_related_work.md`](manuscript/07_scope_and_related_work.md)
 states the idealisations. A green suite here means the mathematics is what the
 manuscript says it is; it does not mean the world behaves this way.

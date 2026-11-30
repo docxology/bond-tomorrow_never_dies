@@ -4,10 +4,10 @@ type: "manuscript_guide"
 version: "0.1.0"
 ---
 
-# Manuscript (`manuscript/`)
+# Manuscript (`docs/manuscript/`)
 
 This is the CARVER mission manuscript. Repository-wide agent rules live in
-[`../docs/agent_instructions.md`](../docs/agent_instructions.md). This file
+[`../docs/agent_instructions.md`](../agent_instructions.md). This file
 covers manuscript-specific conventions: `{{TOKEN}}` hydration, figure
 protocol, and the numbered-section layout.
 
@@ -24,7 +24,7 @@ protocol, and the numbered-section layout.
 
 ## `{{TOKEN}}` protocol
 
-Every metric is injected from `manuscript/config.yaml` +
+Every metric is injected from `docs/manuscript/config.yaml` +
 `src/tomorrow_never_dies/manuscript_variables.py`. You do **not** hand-author
 a number in prose. `scripts/z_generate_manuscript_variables.py` resolves the
 tree into `output/manuscript/`. This covers scenario **inputs** as well as

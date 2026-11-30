@@ -4,7 +4,7 @@
 
 Everything an agent or a human needs to work inside the
 `tomorrow_never_dies` (CARVER) mission package, excluding the manuscript
-(which documents itself under [`../manuscript/`](../manuscript/)) and the
+(which documents itself under [`manuscript/`](manuscript/)) and the
 package overview (which lives in [`../README.md`](../README.md)).
 
 ## What is here
@@ -37,5 +37,5 @@ manuscript.
 
 Package entry points: [`../README.md`](../README.md) ·
 [`../AGENTS.md`](../AGENTS.md) · [`../TODO.md`](../TODO.md).
-Manuscript conventions: [`../manuscript/SYNTAX.md`](../manuscript/SYNTAX.md).
-Layer contract as data: [`../manuscript/layer_contract.yaml`](../manuscript/layer_contract.yaml).
+Manuscript conventions: [`manuscript/SYNTAX.md`](manuscript/SYNTAX.md).
+Layer contract as data: [`manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml).
