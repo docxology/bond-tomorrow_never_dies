@@ -146,3 +146,5 @@ Every metric — and every scenario *parameter* — is a `{{TOKEN}}` injected fr
 The raw sections contain no numbers at all, which is what makes a stale number
 impossible to ship. Resolve them with
 `scripts/z_generate_manuscript_variables.py`.
+
+Documentation index: [`docs/README.md`](docs/README.md).
