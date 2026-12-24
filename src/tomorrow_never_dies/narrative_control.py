@@ -19,9 +19,9 @@ injection term:
   bimodal split (fraction of agent pairs that end farther apart than
   ``2 * epsilon``), and *media capture*: how far the final mean moved
   toward the manufactured line relative to a no-media baseline.
-* **Critical reach** — bisection on the broadcast reach in the discrete
-  belief model that just achieves a target belief share: the *minimum*
-  audience Carver must reach to tip the network.
+* **Critical reach** — search on the broadcast reach in the discrete belief
+  model that just achieves a target belief share: the *minimum* audience
+  Carver must reach to tip the network.
 
 Everything is deterministic (seeded draws only in :func:`initial_opinions`;
 the HK update itself is a pure averaging operation). Infrastructure-free
@@ -48,8 +48,6 @@ __all__ = [
     "simulate_opinions",
 ]
 
-#: Bisection iterations for the critical-reach search (deterministic).
-_CRITICAL_REACH_ITERATIONS = 40
 #: Series-convergence epsilon for the HK mean (defensive only).
 _EPSILON = 1e-12
 
@@ -264,10 +262,11 @@ def critical_media_reach(
     """Minimum broadcast reach that tips the belief model to ``target_share``.
 
     Runs the deterministic disinformation simulation (:mod:`media_manipulation`)
-    and bisects on ``media_reach`` to find the smallest audience fraction that
-    achieves at least ``target_share`` final believers. Returns ``0.0`` when
-    social spread alone already tips the network and ``1.0`` when even full
-    reach cannot.
+    and searches the achievable exposed counts — ``round(reach * n)``, so
+    ``reach = count / n`` — for the smallest audience fraction that achieves
+    at least ``target_share`` final believers. Returns ``0.0`` when social
+    spread alone already tips the network and ``1.0`` when even full reach
+    cannot.
 
     Args:
         network: Adjacency tuple from :func:`build_network`.
@@ -306,13 +305,17 @@ def critical_media_reach(
 
     if share_at(0.0) >= target_share:
         return 0.0
+    n_nodes = len(network)
     if share_at(1.0) < target_share:
         return 1.0
-    low, high = 0.0, 1.0
-    for _ in range(_CRITICAL_REACH_ITERATIONS):
-        mid = 0.5 * (low + high)
-        if share_at(mid) >= target_share:
+    # Only n + 1 audience sizes are reachable (count = round(reach * n)), and
+    # the keyed-RNG response is monotone in reach. Bisect on the integer count
+    # so the returned reach is the exact minimum and cannot step over a tip.
+    low, high = 1, n_nodes
+    while low < high:
+        mid = (low + high) // 2
+        if share_at(mid / n_nodes) >= target_share:
             high = mid
         else:
-            low = mid
-    return 0.5 * (low + high)
+            low = mid + 1
+    return low / n_nodes

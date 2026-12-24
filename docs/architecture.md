@@ -58,9 +58,9 @@ bounded-confidence updates — each agent averages the opinions within radius
 no-media baseline internally so `media_capture` is measured against a real
 counterfactual rather than an assumption. `polarization_variance` and
 `bimodal_split` (fraction of agent pairs further apart than `2*epsilon`)
-quantify echo-chamber fragmentation. `critical_media_reach` bisects on
-broadcast reach in the *discrete* model to find the minimum audience that tips
-it past a target share.
+quantify echo-chamber fragmentation. `critical_media_reach` binary-searches
+the achievable exposed counts (`reach = count / n`) in the *discrete* model to
+find the minimum audience that tips it past a target share.
 
 ### Radar
 

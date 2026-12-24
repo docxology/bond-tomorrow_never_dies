@@ -178,16 +178,18 @@ def build_stealth_detection() -> plt.Figure:
             ]
         )
 
+    reference_rcs = float(stealth["reference_rcs_sqm"])
+    stealth_rcs = float(stealth["stealth_rcs_sqm"])
     figure, axis = plt.subplots(figsize=(7, 4.2))
     axis.plot(
         ranges_m / 1.0e3,
-        curve(float(stealth["reference_rcs_sqm"])),
-        label="Reference target (1 m²)",
+        curve(reference_rcs),
+        label=f"Reference target ({reference_rcs:g} m²)",
     )
     axis.plot(
         ranges_m / 1.0e3,
-        curve(float(stealth["stealth_rcs_sqm"])),
-        label="Stealth hull (0.01 m²)",
+        curve(stealth_rcs),
+        label=f"Stealth hull ({stealth_rcs:g} m²)",
     )
     axis.axhline(
         float(stealth["p_d_target"]),
@@ -221,11 +223,12 @@ def build_gps_denial() -> plt.Figure:
     scenario = run_carver_scenario(seed=SCENARIO_SEED)
     pdop = float(scenario["gps"]["pdop"])
     cno_clean = float(gps["cno_clean_dbhz"])
+    jammer_power_w = float(gps["jammer_power_w"])
     distances = np.geomspace(20.0e3, 2000.0e3, 80)
 
     def cno_at(distance: float) -> float:
         jnr = jamming_to_noise_db(
-            float(gps["jammer_power_w"]),
+            jammer_power_w,
             distance,
             jammer_gain_db=float(gps["jammer_gain_db"]),
         )
@@ -240,7 +243,7 @@ def build_gps_denial() -> plt.Figure:
         errors,
         marker="o",
         markersize=3,
-        label="Jammed receiver (1 W jammer)",
+        label=f"Jammed receiver ({jammer_power_w:g} W jammer)",
     )
     axis.axhline(
         position_error_meters(pdop, cno_clean),
@@ -318,9 +321,9 @@ def build_waveform() -> plt.Figure:
     )
     barker = Waveform(
         kind="barker13",
-        pulse_width_s=13.0e-6,
-        bandwidth_hz=13.0e6,
-        sample_rate_hz=13.0e6,
+        pulse_width_s=float(wfm["pulse_width_s"]),
+        bandwidth_hz=float(wfm["bandwidth_hz"]),
+        sample_rate_hz=float(wfm["sample_rate_hz"]),
     )
 
     def normalized_db(waveform: Waveform) -> tuple[np.ndarray, np.ndarray]:

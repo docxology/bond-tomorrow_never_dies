@@ -5,7 +5,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from tomorrow_never_dies.media_manipulation import build_network
+from tomorrow_never_dies.media_manipulation import (
+    build_network,
+    simulate_disinformation,
+)
 from tomorrow_never_dies.narrative_control import (
     bimodal_split,
     critical_media_reach,
@@ -114,6 +117,37 @@ def test_critical_media_reach() -> None:
     low = critical_media_reach(network, target_share=0.4, seed=7)
     high = critical_media_reach(network, target_share=0.6, seed=7)
     assert high >= low
+
+
+def test_critical_media_reach_is_the_minimum_qualifying_reach() -> None:
+    """No reachable audience below the reported reach may meet the target."""
+    network = build_network(120, 7, topology="small_world", k=4, rewire_prob=0.1)
+    target = 0.5
+    reach = critical_media_reach(
+        network,
+        target_share=target,
+        seed=7,
+        steps=15,
+        persuasion=0.12,
+        spread_rate=0.05,
+        campaign_delay=2,
+    )
+    n_nodes = len(network)
+    count = round(reach * n_nodes)
+    shares = [
+        simulate_disinformation(
+            network,
+            media_reach=index / n_nodes,
+            persuasion=0.12,
+            seed=7,
+            steps=15,
+            spread_rate=0.05,
+            campaign_delay=2,
+        ).belief_share[-1]
+        for index in range(count + 1)
+    ]
+    assert shares[-1] >= target
+    assert all(share < target for share in shares[:-1])
 
 
 def test_critical_media_reach_edges() -> None:

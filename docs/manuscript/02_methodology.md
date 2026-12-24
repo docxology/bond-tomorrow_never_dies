@@ -30,8 +30,9 @@ returns the final consensus, the opinion variance (polarization), the bimodal
 split (fraction of agent pairs separated by more than ``2 * epsilon`` — a
 measure of echo-chamber fragmentation), and the media capture (the normalized
 shift of the mean toward the manufactured line versus a no-media baseline).
-`critical_media_reach` bisects the broadcast reach that just tips the discrete
-belief model to a target share: the *minimum* audience Carver must reach.
+`critical_media_reach` binary-searches the achievable exposed counts of the
+broadcast reach that just tips the discrete belief model to a target share: the
+*minimum* audience Carver must reach.
 
 ## Stealth-vessel detection
 

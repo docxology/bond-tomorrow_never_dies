@@ -16,8 +16,11 @@ never-occupied third state would be decoration. Conversion is one-way:
 * **Social channel** — every believing node converts each susceptible neighbor
   with probability ``spread_rate`` per round.
 
-All randomness is drawn from a seeded ``numpy.random.Generator``; identical
-inputs produce byte-identical trajectories. The module also ships a
+All randomness is drawn from seeded ``numpy.random.Generator`` streams, one
+per channel, with per-step pre-drawn uniforms keyed by node and by edge.
+Identical inputs produce byte-identical trajectories, and raising the media
+reach never shifts the social channel's draws, so campaign and no-media
+baselines share common random numbers. The module also ships a
 deterministic greedy influence-maximization procedure (Kempe–Kleinberg–Tardos
 style) that picks the ``k`` seed nodes maximizing the final belief share, and
 two social-epidemiology metrics: the echo-chamber coefficient and the
@@ -126,7 +129,8 @@ def build_network(
         topology: ``"small_world"`` (Watts–Strogatz ring lattice with
             ``rewire_prob`` edge rewiring) or ``"barabasi_albert"``
             (preferential attachment, ``k`` edges per arriving node).
-        k: Ring degree / attachment edges per node.
+        k: Ring degree (``small_world``: even and >= 2) or attachment edges
+            per node (``barabasi_albert``: >= 1).
         rewire_prob: Watts–Strogatz rewiring probability.
 
     Returns:
@@ -143,6 +147,11 @@ def build_network(
     if topology == "small_world":
         if not 0.0 <= rewire_prob <= 1.0:
             raise ValueError("rewire_prob must be in [0, 1]")
+        if k % 2 != 0:
+            raise ValueError(
+                "small_world k must be an even integer >= 2 "
+                f"(got {k}); odd ring degrees are not constructible"
+            )
         # Ring lattice: every node i connects to its k nearest ring neighbors.
         adj: list[set[int]] = [set() for _ in range(n_nodes)]
         for i in range(n_nodes):
@@ -240,8 +249,9 @@ def _media_targets(n_nodes: int, reach: float, seed: int) -> np.ndarray:
     transmitter coverage grows; it does not move.
 
     Note this concerns *selection* only. Each exposed, still-susceptible node
-    consumes one persuasion draw per campaign round, so the belief trajectory
-    does still depend on ``reach`` through those rolls.
+    consumes its own keyed persuasion roll per campaign round, so a wider
+    campaign still exposes the same nodes with the same rolls and only adds
+    new ones; the trajectory therefore changes monotonically with ``reach``.
     """
     count = round(reach * n_nodes)
     if count <= 0:
@@ -313,7 +323,14 @@ def simulate_disinformation(
             raise ValueError("initial_believers must be an integer in [1, n_nodes]")
         seed_nodes = tuple(range(initial_believers))
 
-    rng = np.random.default_rng(seed)
+    # Separate, pre-drawn streams per channel. Keying every roll by (step,
+    # node) and (step, edge) means a wider broadcast never reshuffles another
+    # node's persuasion roll or any edge's spread roll: campaign and baseline
+    # share common random numbers.
+    media_rolls = np.random.default_rng([seed, 0]).random((steps, n_nodes))
+    edges = [(u, v) for u in range(n_nodes) for v in network[u]]
+    social_rolls = np.random.default_rng([seed, 1]).random((steps, len(edges)))
+
     states = np.full(n_nodes, SUSCEPTIBLE, dtype=np.int64)
     for node in seed_nodes:
         states[node] = BELIEVING
@@ -325,14 +342,19 @@ def simulate_disinformation(
     for step in range(1, steps + 1):
         if step >= campaign_delay and targets.size:
             for node in targets:
-                if states[node] == SUSCEPTIBLE and rng.random() < persuasion:
+                if (
+                    states[node] == SUSCEPTIBLE
+                    and media_rolls[step - 1, node] < persuasion
+                ):
                     states[node] = BELIEVING
-        believing = np.flatnonzero(states == BELIEVING)
-        for u_raw in believing:
-            u = int(u_raw)
-            for v in network[u]:
-                if states[v] == SUSCEPTIBLE and rng.random() < spread_rate:
-                    states[v] = BELIEVING
+        believing = set(int(u) for u in np.flatnonzero(states == BELIEVING))
+        for edge_index, (u, v) in enumerate(edges):
+            if (
+                u in believing
+                and states[v] == SUSCEPTIBLE
+                and social_rolls[step - 1, edge_index] < spread_rate
+            ):
+                states[v] = BELIEVING
         share.append(float(np.count_nonzero(states == BELIEVING)) / n_nodes)
 
     final_believers = int(np.count_nonzero(states == BELIEVING))

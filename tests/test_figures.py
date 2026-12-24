@@ -12,11 +12,13 @@ Zero mocks: every expected series is recomputed from the real domain modules.
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+import tomorrow_never_dies.figures as figures_module
 from tomorrow_never_dies.figures import (
     CNO_TRACKING_THRESHOLD_DBHZ,
     FIGURE_BUILDERS,
@@ -120,14 +122,19 @@ def test_disinformation_figure_plots_the_real_trajectories() -> None:
 
 def test_stealth_figure_curves_are_ordered_and_monotone() -> None:
     """The low-RCS curve must sit below the reference curve everywhere."""
+    stealth = SCENARIO_PARAMS["stealth"]
+    reference_label = (
+        f"Reference target ({float(stealth['reference_rcs_sqm']):g} m²)"
+    )
+    stealth_label = f"Stealth hull ({float(stealth['stealth_rcs_sqm']):g} m²)"
     figure = build_stealth_detection()
     try:
         lines = _labelled_lines(figure)
-        reference = lines["Reference target (1 m²)"]
-        stealth = lines["Stealth hull (0.01 m²)"]
-        assert np.all(stealth <= reference + 1e-12), "series are swapped"
+        reference = lines[reference_label]
+        stealth_curve = lines[stealth_label]
+        assert np.all(stealth_curve <= reference + 1e-12), "series are swapped"
         # Detection probability falls with range for both targets.
-        assert reference[0] > reference[-1] and stealth[0] > stealth[-1]
+        assert reference[0] > reference[-1] and stealth_curve[0] > stealth_curve[-1]
         x = np.asarray(figure.axes[0].get_lines()[0].get_xdata())
         assert x[0] == pytest.approx(2.0)  # km, not metres
         assert figure.axes[0].get_xlabel() == "Range (km)"
@@ -157,7 +164,8 @@ def test_gps_denial_figure_plots_the_real_error_curve_and_flags_lost_lock() -> N
     figure = build_gps_denial()
     try:
         lines = _labelled_lines(figure)
-        np.testing.assert_allclose(lines["Jammed receiver (1 W jammer)"], expected)
+        jammer_label = f"Jammed receiver ({float(gps['jammer_power_w']):g} W jammer)"
+        np.testing.assert_allclose(lines[jammer_label], expected)
         np.testing.assert_allclose(
             np.asarray(figure.axes[0].get_lines()[0].get_xdata()), distances / 1.0e3
         )
@@ -207,6 +215,25 @@ def test_narrative_figure_band_brackets_the_mean() -> None:
 
 def test_waveform_figure_shows_barker_below_lfm_sidelobes() -> None:
     """Both compressed responses peak at 0 dB and Barker's floor is lower."""
+    wfm = SCENARIO_PARAMS["waveform"]
+    lfm_waveform = Waveform(
+        kind="lfm",
+        pulse_width_s=float(wfm["pulse_width_s"]),
+        bandwidth_hz=float(wfm["bandwidth_hz"]),
+        sample_rate_hz=float(wfm["sample_rate_hz"]),
+    )
+    barker_waveform = Waveform(
+        kind="barker13",
+        pulse_width_s=float(wfm["pulse_width_s"]),
+        bandwidth_hz=float(wfm["bandwidth_hz"]),
+        sample_rate_hz=float(wfm["sample_rate_hz"]),
+    )
+    barker_chip_samples = max(
+        1,
+        round(
+            barker_waveform.sample_rate_hz * (barker_waveform.pulse_width_s / 13.0)
+        ),
+    )
     figure = build_waveform()
     try:
         lines = _labelled_lines(figure)
@@ -221,8 +248,8 @@ def test_waveform_figure_shows_barker_below_lfm_sidelobes() -> None:
         # section reports.
         axis = figure.axes[0]
         cases = (
-            (lfm_label, Waveform("lfm", 50e-6, 10e6, 40e6), 4),
-            ("Barker-13", Waveform("barker13", 13e-6, 13e6, 13e6), 13),
+            (lfm_label, lfm_waveform, 4),
+            ("Barker-13", barker_waveform, barker_chip_samples),
         )
         measured = {}
         for label, waveform, mainlobe_half in cases:
@@ -238,6 +265,46 @@ def test_waveform_figure_shows_barker_below_lfm_sidelobes() -> None:
         assert axis.get_ylabel() == "Compressed power (dB)"
     finally:
         figure.clear()
+
+
+def test_figure_labels_and_waveform_follow_scenario_params(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mutating the scenario parameters must move labels and plotted Barker."""
+    params = copy.deepcopy(SCENARIO_PARAMS)
+    params["stealth"]["reference_rcs_sqm"] = 2.5
+    params["stealth"]["stealth_rcs_sqm"] = 0.02
+    params["gps"]["jammer_power_w"] = 4.0
+    params["waveform"]["pulse_width_s"] = 60.0e-6
+    monkeypatch.setattr(figures_module, "SCENARIO_PARAMS", params)
+
+    stealth_figure = build_stealth_detection()
+    try:
+        labels = _labelled_lines(stealth_figure)
+        assert "Reference target (2.5 m²)" in labels
+        assert "Stealth hull (0.02 m²)" in labels
+    finally:
+        stealth_figure.clear()
+
+    gps_figure = build_gps_denial()
+    try:
+        assert "Jammed receiver (4 W jammer)" in _labelled_lines(gps_figure)
+    finally:
+        gps_figure.clear()
+
+    waveform_figure = build_waveform()
+    try:
+        axis = waveform_figure.axes[0]
+        line = next(
+            line for line in axis.get_lines() if line.get_label() == "Barker-13"
+        )
+        expected_samples = round(
+            float(params["waveform"]["pulse_width_s"])
+            * float(params["waveform"]["sample_rate_hz"])
+        )
+        assert int(np.max(np.asarray(line.get_xdata()))) == expected_samples - 1
+    finally:
+        waveform_figure.clear()
 
 
 def test_raim_figure_plots_both_projection_envelopes() -> None:

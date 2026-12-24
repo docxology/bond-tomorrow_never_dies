@@ -7,11 +7,11 @@ here or describe the gate instead.
 
 | Metric | Value | Command |
 |---|---|---|
-| Passing tests | 217 | `uv run pytest tests/ -q` |
+| Passing tests | 228 | `uv run pytest tests/ -q` |
 | Skipped / failed | 0 / 0 | `uv run pytest tests/ -q` |
-| Coverage (line + branch, `src/`) | 99.26% | `uv run pytest tests/ --cov=src` |
+| Coverage (line + branch, `src/`) | 99.28% | `uv run pytest tests/ --cov=src` |
 | Required gate | ≥ 90% line + branch | `pyproject.toml` → `[tool.coverage.report] fail_under` |
-| Statements / branches measured | 1292 / 476 | `uv run pytest tests/ --cov=src` |
+| Statements / branches measured | 1310 / 484 | `uv run pytest tests/ --cov=src` |
 | Modules in `src/tomorrow_never_dies/` | 11 | 6 concept cores + `scenario` + `mission` + `manuscript_variables` + `figures` + `__init__` |
 | Declared concepts | 6 | `src/tomorrow_never_dies/__init__.py::CONCEPTS` |
 | Figure generators | 6 | `src/tomorrow_never_dies/figures.py` (`FIGURE_BUILDERS`) |
@@ -39,18 +39,18 @@ Per-module coverage at the measured run:
 
 | Module | Coverage |
 |---|---|
-| `figures.py` | 99.41% |
+| `figures.py` | 99.42% |
 | `scenario.py` | 100.00% |
 | `stealth_detection.py` | 100.00% |
 | `narrative_control.py` | 100.00% |
-| `gnss_integrity.py` | 97.40% |
+| `gnss_integrity.py` | 97.54% |
 | `mission.py` | 100.00% |
 | `gps_denial.py` | 100.00% |
 | `radar_waveform.py` | 100.00% |
-| `media_manipulation.py` | 98.35% |
+| `media_manipulation.py` | 98.36% |
 | `manuscript_variables.py` | 100.00% |
 
-Measured 2026-11-04 on Python 3.15.1 (darwin, locked ruff 0.16.1 / mypy 2.3.0),
+Measured 2026-12-23 on Python 3.15.2 (darwin, locked ruff 0.16.1 / mypy 2.3.0),
 CARVER canonical scenario, seed 7. The 2026-08-06 measurement this file
 previously carried was 216 tests at the same 99.26% — the vendoring wave added
 the recorded-copy provenance test without touching `src/`, so the statement and

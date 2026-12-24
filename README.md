@@ -50,7 +50,7 @@ Every module under `src/tomorrow_never_dies/`:
 | Module | What it computes |
 |---|---|
 | `media_manipulation.py` | Two-state belief diffusion (susceptible / believing) on Watts–Strogatz / Barabási–Albert networks; media + social channels; greedy Kempe–Kleinberg–Tardos influence maximization; echo-chamber and amplification metrics |
-| `narrative_control.py` | Hegselmann–Krause bounded-confidence opinion dynamics with a media-injection term; polarization variance, bimodal split, media capture against an internal no-media baseline, and the critical broadcast reach found by bisection |
+| `narrative_control.py` | Hegselmann–Krause bounded-confidence opinion dynamics with a media-injection term; polarization variance, bimodal split, media capture against an internal no-media baseline, and the critical broadcast reach found by binary search over achievable audience counts |
 | `stealth_detection.py` | Monostatic radar equation, square-law threshold from `P_fa`, Marcum-Q (numerically integrated) and Swerling-1 detection probabilities, ROC curves, detection range by binary search, RCS-reduction and fourth-root range-ratio metrics |
 | `radar_waveform.py` | LFM chirp, Barker-13 phase code, and unmodulated pulses; exact-convolution matched filter; processing gain, range resolution, peak sidelobe ratio, and compression-aware detection range |
 | `gps_denial.py` | Walker-delta constellation from real orbital geometry (planes, inclination, receiver-local az/el, horizon culling), geometry matrix and GDOP/PDOP/HDOP/VDOP, jammer-to-noise ratio, C/N0 degradation, UERE and position error, and a maritime dependency-failure cascade run to fixpoint |
