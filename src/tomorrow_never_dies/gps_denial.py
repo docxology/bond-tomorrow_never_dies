@@ -292,6 +292,13 @@ def compute_dop(satellites: tuple[Satellite, ...]) -> DopResult:
     if not isinstance(satellites, tuple) or len(satellites) < 4:
         raise ValueError("compute_dop requires at least 4 satellites")
     g = geometry_matrix(satellites)
+    rank = int(np.linalg.matrix_rank(g))
+    if rank < 4:
+        raise ValueError(
+            "geometry is rank-deficient (rank "
+            f"{rank}, required 4 independent satellite directions): "
+            "compute_dop cannot invert a degenerate navigation geometry"
+        )
     q = np.linalg.inv(g.T @ g)
     gdop = float(np.sqrt(np.trace(q)))
     pdop = float(np.sqrt(q[0, 0] + q[1, 1] + q[2, 2]))

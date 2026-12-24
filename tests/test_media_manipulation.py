@@ -37,6 +37,18 @@ def test_build_network_regular_ring() -> None:
     assert all(len(n) == 6 for n in net)
 
 
+@pytest.mark.parametrize("k", [1, 3, 5])
+def test_build_network_small_world_rejects_odd_degree(k: int) -> None:
+    """An odd ring degree cannot be built symmetrically; reject it loudly."""
+    with pytest.raises(ValueError, match="even integer >= 2"):
+        build_network(20, 7, topology="small_world", k=k, rewire_prob=0.0)
+
+
+def test_build_network_small_world_degree_matches_requested_k() -> None:
+    net = build_network(20, 7, topology="small_world", k=4, rewire_prob=0.0)
+    assert all(len(neighbors) == 4 for neighbors in net)
+
+
 def test_build_network_barabasi_albert() -> None:
     net = build_network(50, 11, topology="barabasi_albert", k=3)
     assert len(net) == 50
@@ -93,6 +105,47 @@ def test_media_campaign_increases_share() -> None:
     )
     assert with_media.belief_share[-1] > without.belief_share[-1]
     assert with_media.directly_exposed == 36  # round(0.3 * 120)
+
+
+def test_zero_persuasion_makes_reach_a_no_op() -> None:
+    """The media channel cannot convert, so reach must not alter the outcome.
+
+    With one shared RNG stream the media loop consumed draws before the social
+    loop, so ``media_reach`` silently changed the social realization even at
+    ``persuasion=0``. Independent keyed streams remove that confounding.
+    """
+    net = build_network(120, 7, topology="small_world", k=4, rewire_prob=0.1)
+    shares = {
+        reach: simulate_disinformation(
+            net,
+            media_reach=reach,
+            persuasion=0.0,
+            seed=7,
+            steps=15,
+            spread_rate=0.05,
+            campaign_delay=2,
+        ).belief_share[-1]
+        for reach in (0.0, 0.1, 0.3, 0.6, 1.0)
+    }
+    assert len(set(shares.values())) == 1
+
+
+def test_campaign_and_baseline_share_social_draws() -> None:
+    """Raising reach only ever adds believers, never reshuffles the campaign."""
+    net = build_network(120, 7, topology="small_world", k=4, rewire_prob=0.1)
+    shares = [
+        simulate_disinformation(
+            net,
+            media_reach=index / 20.0,
+            persuasion=0.12,
+            seed=7,
+            steps=15,
+            spread_rate=0.05,
+            campaign_delay=2,
+        ).belief_share[-1]
+        for index in range(21)
+    ]
+    assert all(shares[i] <= shares[i + 1] for i in range(len(shares) - 1))
 
 
 def test_campaign_delay_respected() -> None:

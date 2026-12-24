@@ -23,7 +23,11 @@ from tomorrow_never_dies.gnss_integrity import (
 from tomorrow_never_dies.gnss_integrity import (
     test_statistic as raim_test_statistic,  # alias: pytest-collectable name
 )
-from tomorrow_never_dies.gps_denial import geometry_matrix, walker_constellation
+from tomorrow_never_dies.gps_denial import (
+    Satellite,
+    geometry_matrix,
+    walker_constellation,
+)
 
 # Realistic geometry: the canonical constellation's visible satellites.
 _SCENARIO_GEOMETRY = geometry_matrix(tuple(walker_constellation(24, 6).visible(10.0)))
@@ -159,6 +163,30 @@ def test_slopes() -> None:
     assert all(h >= 0 for h in horizontal) and all(v >= 0 for v in vertical)
     with pytest.raises(ValueError):
         slopes(_SCENARIO_GEOMETRY[:4])
+
+
+def test_rank_deficient_geometry_raises_value_error() -> None:
+    """Duplicate rows must fail as ValueError, not LinAlgError/ZeroDivision."""
+    sat = Satellite("A", 45.0, 45.0)
+    degenerate = geometry_matrix((sat, sat, sat, sat, sat))
+    for function in (slopes, protection_levels, parity_matrix):
+        with pytest.raises(ValueError, match="rank-deficient"):
+            function(degenerate)
+
+
+def test_zero_parity_projection_raises_value_error() -> None:
+    """A satellite the parity space cannot see has no finite fault slope."""
+    geometry = np.asarray(
+        [
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+            [1.0, 0.0, 0.0, 0.0],
+        ]
+    )
+    with pytest.raises(ValueError, match="zero parity projection"):
+        slopes(geometry)
 
 
 def test_protection_levels() -> None:

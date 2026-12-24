@@ -25,6 +25,10 @@ The gate measures **line + branch** coverage over `src/tomorrow_never_dies/`
 uv run pytest tests/ --cov=src --cov-fail-under=90
 ```
 
+GitHub Actions runs this gate together with the lint, format, type, and
+protocol-smoke checks on every pull request and push to `main`
+(`.github/workflows/ci.yml`).
+
 The floor is 90%. Achieved coverage and the live test count are recorded in
 [`_generated/COUNTS.md`](_generated/COUNTS.md) and regenerated from a real
 run — never quoted from memory in prose elsewhere in this package.

@@ -67,6 +67,17 @@ _POISSON_TOL = 1e-12
 _POISSON_MAX_K = 3000
 
 
+def _require_full_rank_geometry(geometry: np.ndarray) -> None:
+    """Reject a rank-deficient navigation geometry at the boundary."""
+    rank = int(np.linalg.matrix_rank(geometry))
+    if rank < 4:
+        raise ValueError(
+            "geometry is rank-deficient (rank "
+            f"{rank}, required 4 independent satellite directions): "
+            "RAIM protection levels are undefined for a degenerate geometry"
+        )
+
+
 @dataclass(frozen=True)
 class ProtectionLevels:
     """RAIM horizontal/vertical protection levels plus the detection setup."""
@@ -201,6 +212,7 @@ def parity_matrix(geometry: np.ndarray) -> np.ndarray:
     array = np.asarray(geometry, dtype=float)
     if array.ndim != 2 or array.shape[1] != 4 or array.shape[0] <= 4:
         raise ValueError("geometry must be an n x 4 matrix with n > 4")
+    _require_full_rank_geometry(array)
     u_matrix, _, _ = np.linalg.svd(array, full_matrices=True)
     return u_matrix[:, 4:].T
 
@@ -286,9 +298,16 @@ def slopes(geometry: np.ndarray) -> tuple[tuple[float, ...], tuple[float, ...]]:
     n_rows = array.shape[0]
     if array.ndim != 2 or array.shape[1] != 4 or n_rows <= 4:
         raise ValueError("geometry must be an n x 4 matrix with n > 4")
+    _require_full_rank_geometry(array)
     a_matrix = np.linalg.pinv(array)
     # P_ii = diag(P^T P) = squared column norm of P.
     p_norm2 = parity_projection_factors(array)
+    for index, factor in enumerate(p_norm2):
+        if float(factor) <= 0.0:
+            raise ValueError(
+                f"satellite {index} has zero parity projection: "
+                "geometry is degenerate for RAIM fault slopes"
+            )
     horizontal = [
         float(
             math.sqrt(float(a_matrix[0, i]) ** 2 + float(a_matrix[1, i]) ** 2)
@@ -320,6 +339,7 @@ def protection_levels(
     n_rows = array.shape[0]
     if array.ndim != 2 or array.shape[1] != 4 or n_rows <= 4:
         raise ValueError("geometry must be an n x 4 matrix with n > 4")
+    _require_full_rank_geometry(array)
     for label, value in (
         ("p_fa", p_fa),
         ("p_md", p_md),

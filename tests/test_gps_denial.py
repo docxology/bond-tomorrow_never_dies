@@ -158,6 +158,12 @@ def test_compute_dop() -> None:
         compute_dop(sats[:3])
 
 
+def test_compute_dop_rejects_rank_deficient_geometry() -> None:
+    sat = Satellite("A", 45.0, 45.0)
+    with pytest.raises(ValueError, match="rank-deficient"):
+        compute_dop((sat, sat, sat, sat))
+
+
 def test_jamming_to_noise() -> None:
     near = jamming_to_noise_db(1.0, 50.0e3)
     far = jamming_to_noise_db(1.0, 200.0e3)
