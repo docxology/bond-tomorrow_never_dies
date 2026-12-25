@@ -38,16 +38,33 @@ uv run python scripts/z_generate_manuscript_variables.py
 
 ## Render
 
-Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
+Render the source sections to a PDF with Pandoc, pandoc-crossref, and XeLaTeX:
 
 ```bash
 cd docs/manuscript
 pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
+  --filter pandoc-crossref \
   --metadata-file=config.yaml \
   --citeproc --bibliography=references.bib \
   [0-9][0-9]_*.md -o working-draft.pdf
 ```
 
-Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
-`config.yaml` and `references.bib` in this directory. Output:
-`docs/manuscript/working-draft.pdf`.
+`--filter pandoc-crossref` must come before `--citeproc` so figure
+cross-references resolve before the bibliography pass.
+
+The token-resolved tree under `output/manuscript/` uses paths relative to its
+own location and renders from that directory with the same filter ordering:
+
+```bash
+cd ../../output/manuscript
+pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
+  --filter pandoc-crossref \
+  --metadata-file=../../docs/manuscript/config.yaml \
+  --citeproc --bibliography=../../docs/manuscript/references.bib \
+  [0-9][0-9]_*.md -o working-draft.pdf
+```
+
+Prerequisites: Pandoc with `--citeproc`, `pandoc-crossref`, a XeLaTeX
+installation, plus `config.yaml` and `references.bib` in the source directory.
+Output: `working-draft.pdf` in the directory you rendered from. A Pandoc
+`-t latex --fail-if-warnings` smoke check runs in the test suite.

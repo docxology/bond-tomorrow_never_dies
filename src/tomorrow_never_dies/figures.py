@@ -115,6 +115,7 @@ def build_disinformation() -> plt.Figure:
         persuasion=float(media["persuasion"]),
         seed=SCENARIO_SEED,
         steps=int(media["steps"]),
+        initial_believers=int(media["initial_believers"]),
         spread_rate=float(media["spread_rate"]),
         campaign_delay=int(media["campaign_delay"]),
     )
@@ -124,6 +125,7 @@ def build_disinformation() -> plt.Figure:
         persuasion=float(media["persuasion"]),
         seed=SCENARIO_SEED,
         steps=int(media["steps"]),
+        initial_believers=int(media["initial_believers"]),
         spread_rate=float(media["spread_rate"]),
         campaign_delay=int(media["campaign_delay"]),
     )
@@ -313,8 +315,14 @@ def build_narrative() -> plt.Figure:
 def build_waveform() -> plt.Figure:
     """Compressed-pulse envelopes (dB) for the LFM chirp and Barker-13 code."""
     wfm = SCENARIO_PARAMS["waveform"]
+    kind = str(wfm["kind"])
+    if kind != "lfm":
+        raise ValueError(
+            "build_waveform plots the canonical LFM chirp; "
+            f"SCENARIO_PARAMS['waveform']['kind'] must be 'lfm' (got {kind!r})"
+        )
     lfm = Waveform(
-        kind="lfm",
+        kind=kind,
         pulse_width_s=float(wfm["pulse_width_s"]),
         bandwidth_hz=float(wfm["bandwidth_hz"]),
         sample_rate_hz=float(wfm["sample_rate_hz"]),

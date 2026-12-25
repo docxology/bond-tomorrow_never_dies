@@ -25,7 +25,8 @@ data.
 
 - **Zero-mock**: no mock objects — the suite enforces a strict no-mock
   policy (see `../docs/testing_philosophy.md`).
-- **Deterministic**: fixed seed (7); `now=` overrides pin timestamps.
+- **Deterministic**: fixed seed (7); the generation path reads no clock, and
+  its byte-identical output is checked across a second boundary.
 - **Branch coverage**: every `ValueError` validation branch in `src/` is
   exercised via `pytest.raises`.
 

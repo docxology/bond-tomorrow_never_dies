@@ -10,7 +10,7 @@ directly-exposed agent — the broadcast does not merely seed the belief, it
 recruits the social channel that then carries it. @fig:disinformation shows
 both trajectories.
 
-![Believing fraction over time: media campaign vs no-media baseline](../output/figures/disinformation_propagation.png){#fig:disinformation}
+![Believing fraction over time: media campaign vs no-media baseline](../../output/figures/disinformation_propagation.png){#fig:disinformation}
 
 ## Narrative control
 
@@ -24,7 +24,7 @@ tipping-point analysis finds that a broadcast reach of just
 {{NARRATIVE_CRITICAL_REACH_PCT}}% is enough to drive the discrete belief model past a
 majority. @fig:narrative shows the opinion trajectory under the campaign.
 
-![Narrative control: bounded-confidence opinion dynamics under a media campaign](../output/figures/narrative_control.png){#fig:narrative}
+![Narrative control: bounded-confidence opinion dynamics under a media campaign](../../output/figures/narrative_control.png){#fig:narrative}
 
 ## Stealth-vessel detection
 
@@ -38,7 +38,7 @@ only out to {{STEALTH_SWERLING1_KM}} km: a fading target must beat the detection
 threshold across the whole integration dwell rather than at a single peak.
 @fig:stealth shows the detection probability curves.
 
-![Detection probability vs range: reference target and stealth hull](../output/figures/stealth_detection.png){#fig:stealth}
+![Detection probability vs range: reference target and stealth hull](../../output/figures/stealth_detection.png){#fig:stealth}
 
 ## Pulse compression
 
@@ -73,7 +73,7 @@ the chirp's {{WAVEFORM_RES_M}} m — and what it buys in return is that cleaner
 return's sidelobe masks a dim return beside it. The trade is therefore
 resolution and clutter-masking performance, not reach.
 
-![Pulse compression: matched-filter range response for LFM and Barker-13](../output/figures/waveform_pulse_compression.png){#fig:waveform}
+![Pulse compression: matched-filter range response for LFM and Barker-13](../../output/figures/waveform_pulse_compression.png){#fig:waveform}
 
 ## GPS-denial impact
 
@@ -93,7 +93,7 @@ accuracy. Either way the jamming cascades:
 cascade rounds. @fig:gps plots position error against jammer standoff
 distance.
 
-![Position error vs jammer standoff distance (GPS denial)](../output/figures/gps_denial.png){#fig:gps}
+![Position error vs jammer standoff distance (GPS denial)](../../output/figures/gps_denial.png){#fig:gps}
 
 ## GNSS integrity (RAIM)
 
@@ -114,4 +114,4 @@ geometry: the protection level, not the detection probability, is what RAIM
 guarantees at this bias size. @fig:raim shows both ramps against measurement
 bias.
 
-![RAIM: detecting a corrupted navigation measurement](../output/figures/raim_detection.png){#fig:raim}
+![RAIM: detecting a corrupted navigation measurement](../../output/figures/raim_detection.png){#fig:raim}

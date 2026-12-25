@@ -93,6 +93,7 @@ def test_disinformation_figure_plots_the_real_trajectories() -> None:
         "persuasion": float(media["persuasion"]),
         "seed": SCENARIO_SEED,
         "steps": int(media["steps"]),
+        "initial_believers": int(media["initial_believers"]),
         "spread_rate": float(media["spread_rate"]),
         "campaign_delay": int(media["campaign_delay"]),
     }
@@ -123,9 +124,7 @@ def test_disinformation_figure_plots_the_real_trajectories() -> None:
 def test_stealth_figure_curves_are_ordered_and_monotone() -> None:
     """The low-RCS curve must sit below the reference curve everywhere."""
     stealth = SCENARIO_PARAMS["stealth"]
-    reference_label = (
-        f"Reference target ({float(stealth['reference_rcs_sqm']):g} m²)"
-    )
+    reference_label = f"Reference target ({float(stealth['reference_rcs_sqm']):g} m²)"
     stealth_label = f"Stealth hull ({float(stealth['stealth_rcs_sqm']):g} m²)"
     figure = build_stealth_detection()
     try:
@@ -230,9 +229,7 @@ def test_waveform_figure_shows_barker_below_lfm_sidelobes() -> None:
     )
     barker_chip_samples = max(
         1,
-        round(
-            barker_waveform.sample_rate_hz * (barker_waveform.pulse_width_s / 13.0)
-        ),
+        round(barker_waveform.sample_rate_hz * (barker_waveform.pulse_width_s / 13.0)),
     )
     figure = build_waveform()
     try:
@@ -305,6 +302,59 @@ def test_figure_labels_and_waveform_follow_scenario_params(
         assert int(np.max(np.asarray(line.get_xdata()))) == expected_samples - 1
     finally:
         waveform_figure.clear()
+
+
+def test_disinformation_figure_follows_initial_believers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A mutated initial-believer count must move the plotted curves."""
+    params = copy.deepcopy(SCENARIO_PARAMS)
+    params["media"]["initial_believers"] = 10
+    monkeypatch.setattr(figures_module, "SCENARIO_PARAMS", params)
+
+    media = params["media"]
+    network = build_network(
+        int(media["network_size"]),
+        SCENARIO_SEED,
+        topology=str(media["topology"]),
+        k=int(media["k"]),
+        rewire_prob=float(media["rewire_prob"]),
+    )
+    common = {
+        "persuasion": float(media["persuasion"]),
+        "seed": SCENARIO_SEED,
+        "steps": int(media["steps"]),
+        "initial_believers": int(media["initial_believers"]),
+        "spread_rate": float(media["spread_rate"]),
+        "campaign_delay": int(media["campaign_delay"]),
+    }
+    campaign = simulate_disinformation(
+        network, media_reach=float(media["media_reach"]), **common
+    )
+    baseline = simulate_disinformation(network, media_reach=0.0, **common)
+
+    figure = build_disinformation()
+    try:
+        lines = _labelled_lines(figure)
+        np.testing.assert_allclose(
+            lines["Media campaign"], np.asarray(campaign.belief_share) * 100.0
+        )
+        np.testing.assert_allclose(
+            lines["No media (baseline)"], np.asarray(baseline.belief_share) * 100.0
+        )
+    finally:
+        figure.clear()
+
+
+def test_waveform_figure_rejects_non_lfm_kind(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The builder must not silently plot a different kind than the scenario."""
+    params = copy.deepcopy(SCENARIO_PARAMS)
+    params["waveform"]["kind"] = "barker13"
+    monkeypatch.setattr(figures_module, "SCENARIO_PARAMS", params)
+    with pytest.raises(ValueError, match="must be 'lfm'"):
+        build_waveform()
 
 
 def test_raim_figure_plots_both_projection_envelopes() -> None:

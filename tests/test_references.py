@@ -24,7 +24,9 @@ def _strip_braces(value: str) -> str:
 
 
 def _bib_entries(project_root: Path) -> dict[str, dict[str, str]]:
-    text = (project_root / "docs/manuscript" / "references.bib").read_text(encoding="utf-8")
+    text = (project_root / "docs/manuscript" / "references.bib").read_text(
+        encoding="utf-8"
+    )
     entries: dict[str, dict[str, str]] = {}
     for _kind, key, body in BIB_ENTRY.findall(text):
         fields = {

@@ -9,6 +9,8 @@ package and the real filesystem.
 from __future__ import annotations
 
 import importlib
+import json
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -133,6 +135,28 @@ def test_identity_constants() -> None:
     assert CODENAME == "CARVER"
     assert MANUSCRIPT_IDENTITY == "Tomorrow Never Dies"
     assert __version__.count(".") == 2
+
+
+def test_metadata_python_floor_matches_pyproject() -> None:
+    """CodeMeta, the maintenance guide, and the lockfile must agree on Python."""
+    root = _project_root()
+    pyproject = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    requires = pyproject["project"]["requires-python"]
+    assert requires.startswith(">=")
+    floor = requires[2:]
+
+    codemeta = json.loads((root / "codemeta.json").read_text(encoding="utf-8"))
+    assert codemeta["runtimePlatform"] == f"Python {floor}+"
+
+    maintenance = (root / "docs/package-maintenance.md").read_text(encoding="utf-8")
+    assert f"Python compatibility `>={floor}`" in maintenance
+    lock = (root / "uv.lock").read_text(encoding="utf-8")
+    assert f'requires-python = "{requires}"' in lock
+
+    pinned = (root / ".python-version").read_text(encoding="utf-8").strip()
+    assert tuple(int(part) for part in pinned.split(".")[:2]) >= tuple(
+        int(part) for part in floor.split(".")[:2]
+    )
 
 
 @pytest.mark.parametrize("name", CONCEPTS)
