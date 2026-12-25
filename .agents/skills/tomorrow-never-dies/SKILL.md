@@ -30,7 +30,7 @@ uv sync --extra dev
 uv run python scripts/run_mission.py                          # full 5-stage mission
 uv run python scripts/z_generate_manuscript_variables.py      # figures + {{TOKEN}}s + resolved manuscript
 uv run pytest tests/ --cov=src --cov-fail-under=90            # gate (>=90% line+branch)
-uv run ruff check src/ scripts/ && uv run ruff format --check src/ scripts/ tests/
+uv run ruff check src/ scripts/ tests/ && uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
 ```
 
@@ -59,16 +59,19 @@ Six figures live in `src/tomorrow_never_dies/figures.py`; the film's gadgets
 
 ## Pitfalls
 
-- **Keep the pure core clean.** `media_manipulation.py`, `stealth_detection.py`,
-  `gps_denial.py`, `scenario.py` must not import `bond_api` or
-  `infrastructure.*` — only `mission.py` touches `bond_api`.
+- **Keep the pure core clean.** `media_manipulation.py`,
+  `narrative_control.py`, `stealth_detection.py`, `radar_waveform.py`,
+  `gps_denial.py`, `gnss_integrity.py`, and `scenario.py` must not import
+  `bond_api`, `infrastructure.*`, or `matplotlib` — only `mission.py` touches
+  `bond_api`.
 - **No mocks.** Real data + computation only; deterministic fakes implement
   the real protocol.
 - **No exemplar-lineage strings** (aim zero; the scaffold's name survives only
   as provenance in `AGENTS.md`). `output/` is
   git-ignored and regenerable — never hand-edit.
-- **Determinism:** fixed seed 7; `now=` overrides pin timestamps; no
-  wall-clock in persisted outcomes.
+- **Determinism:** fixed seed 7; the generation path reads no clock and
+  regenerates byte-identical output (`MANUSCRIPT_DATE` comes from committed
+  `paper.date`); no wall-clock in persisted outcomes.
 - **Manuscript tokens:** metrics are `{{TOKEN}}`s from
   `manuscript_variables.py`; never hand-author numbers in prose.
 

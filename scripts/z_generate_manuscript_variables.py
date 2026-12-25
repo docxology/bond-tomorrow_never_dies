@@ -24,6 +24,8 @@ from tomorrow_never_dies.figures import render_figures
 from tomorrow_never_dies.manuscript_variables import generate_variables
 
 _TOKEN_RE = re.compile(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")
+_SOURCE_FIGURE_PREFIX = "../../output/figures/"
+_HYDRATED_FIGURE_PREFIX = "../figures/"
 
 
 def main() -> int:
@@ -48,6 +50,7 @@ def main() -> int:
     for section in sections:
         text = section.read_text(encoding="utf-8")
         resolved = _TOKEN_RE.sub(lambda m: variables.get(m.group(1), m.group(0)), text)
+        resolved = resolved.replace(_SOURCE_FIGURE_PREFIX, _HYDRATED_FIGURE_PREFIX)
         (resolved_dir / section.name).write_text(resolved, encoding="utf-8")
         leftovers = sorted(set(_TOKEN_RE.findall(resolved)))
         if leftovers:

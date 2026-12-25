@@ -350,7 +350,7 @@ def test_cascade_rejects_bad_edge_weight() -> None:
         simulate_navigation_cascade(
             deps, {"a": 0.5, "b": 0.0}, edge_weights={("a", "ghost"): 1.0}
         )
-    with pytest.raises(ValueError, match="edge_weights.*must be a number"):
+    with pytest.raises(ValueError, match=r"edge_weights.*must be a number"):
         simulate_navigation_cascade(
             deps, {"a": 0.5, "b": 0.0}, edge_weights={("a", "b"): True}
         )

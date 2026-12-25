@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -138,7 +139,9 @@ def test_generate_variables_requires_a_committed_date(
     """A missing ``paper.date`` is an error, never a silent clock read."""
     manuscript = tmp_path / "docs/manuscript"
     manuscript.mkdir(parents=True)
-    source = (project_root / "docs/manuscript" / "config.yaml").read_text(encoding="utf-8")
+    source = (project_root / "docs/manuscript" / "config.yaml").read_text(
+        encoding="utf-8"
+    )
     config = yaml.safe_load(source)
     config["paper"].pop("date", None)
     (manuscript / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -230,7 +233,9 @@ def test_claim_section_gate_would_catch_a_hand_authored_number(
     Injecting a bare numeral into a copy of the results section must make the
     same scan report an offender.
     """
-    text = (project_root / "docs/manuscript" / "03_results.md").read_text(encoding="utf-8")
+    text = (project_root / "docs/manuscript" / "03_results.md").read_text(
+        encoding="utf-8"
+    )
     poisoned = text.replace(
         "{{MEDIA_BELIEF_SHARE_PCT}}% belief share", "57.5% belief share"
     )
@@ -264,11 +269,8 @@ def test_every_generated_token_is_used_by_the_manuscript(project_root: Path) -> 
 
 def test_generate_variables_rejects_missing_paper_mapping() -> None:
     """config.yaml lacking a ``paper`` mapping must raise — V2 coverage."""
-    from pathlib import Path as _P
-    import tempfile
-
     with tempfile.TemporaryDirectory() as tmp:
-        root = _P(tmp)
+        root = Path(tmp)
         (root / "docs/manuscript").mkdir(parents=True)
         (root / "docs/manuscript" / "config.yaml").write_text(
             "paper: not-a-mapping\nauthors: []\n", encoding="utf-8"

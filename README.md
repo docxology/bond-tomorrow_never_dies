@@ -131,7 +131,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the full map and
   numerical-stabilisation branches that only fire on pathological input are
   documented in `TODO.md`, not chased).
 * **Zero mocks** — real data and real computation only.
-* **`ruff` + `mypy`** clean on `src/` and `scripts/`.
+* **`ruff` clean on `src/`, `scripts/`, and `tests/`; `mypy` clean on `src/` and `scripts/`.**
 * **No hand-authored numbers** in the manuscript's claim-bearing sections —
   gated, with a positive control proving the gate can fail.
 

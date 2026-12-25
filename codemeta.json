@@ -29,6 +29,6 @@
     "name": "Python",
     "url": "https://www.python.org/"
   },
-  "runtimePlatform": "Python 3.10+",
+  "runtimePlatform": "Python 3.11+",
   "softwareVersion": "0.1.0"
 }

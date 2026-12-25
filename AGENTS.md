@@ -91,9 +91,9 @@ Run all of these before declaring done:
 
 ```bash
 uv run pytest tests/ --cov=src --cov-fail-under=90       # 0 failed, 0 skipped, >=90%
-uv run ruff check src/ scripts/
-uv run ruff format --check src/ scripts/
-uv run mypy src/
+uv run ruff check src/ scripts/ tests/
+uv run ruff format --check src/ scripts/ tests/
+uv run mypy src/ scripts/
 uv run python scripts/run_mission.py                     # protocol end-to-end (needs the bond-api path dep)
 rg -n "template[_]code_project" . --glob '!.git/**' --glob '!uv.lock' --glob '!**/AGENTS.md' --glob '!.agents/**'   # aim zero; the one provenance sentence that names the scaffold is excluded (see TODO W1)
 git status --short                                       # clean after commit
