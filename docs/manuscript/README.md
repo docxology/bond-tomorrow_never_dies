@@ -68,3 +68,12 @@ Prerequisites: Pandoc with `--citeproc`, `pandoc-crossref`, a XeLaTeX
 installation, plus `config.yaml` and `references.bib` in the source directory.
 Output: `working-draft.pdf` in the directory you rendered from. A Pandoc
 `-t latex --fail-if-warnings` smoke check runs in the test suite.
+
+## Public-repository standard snapshot
+
+The numbered `{{TOKEN}}` sources remain the canonical authoring inputs for the
+repository's hydration pipeline (`scripts/z_generate_manuscript_variables.py`).
+The resolved snapshot under `resolved/` is listed in `config.yaml` for the
+docxology public-repository standard validator and renderer, so the manuscript
+validates without unresolved template tokens.
+

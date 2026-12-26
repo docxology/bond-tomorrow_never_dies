@@ -40,3 +40,11 @@ jobs:
 
       - name: Protocol end-to-end smoke run
         run: uv run python scripts/run_mission.py
+
+      - name: Public-repository standard checks
+        run: |
+          uv run python scripts/check_versioning.py --root .
+          uv run python scripts/build_api_docs.py --check
+          uv run python scripts/render_manuscript.py --root . --validate-only
+          uv run python scripts/check_compliance.py --root .
+
