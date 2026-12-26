@@ -69,12 +69,12 @@ uv run python scripts/z_generate_manuscript_variables.py   # figures + resolved 
 uv run pytest tests/ --cov=src --cov-fail-under=90         # the gate
 ```
 
-`bond-api` is not on PyPI and does not need to be: it ships inside this
-repository as the recorded copy at `vendor/bond-api`, and `[tool.uv.sources]`
-installs it from there, so a bare checkout `uv sync`s with no suite tree
-present. `PROVENANCE.json` records the upstream commit and byte digests;
-`uv run python scripts/vendor.py --check` re-verifies them offline (the suite
-runs that check too). Until 2026-11-04 the source was the relative sibling path
+`bond-api` and `bond-utilities` are not on PyPI and do not need to be: they ship
+inside this repository as recorded copies at `vendor/bond-api` and
+`vendor/bond-utilities`, and `[tool.uv.sources]` installs them from there, so a
+bare checkout `uv sync`s with no suite tree present. `PROVENANCE.json` records
+each upstream commit and byte digests; `uv run python scripts/vendor.py --check`
+re-verifies them offline (the suite runs that check too). Until 2026-11-04 the source was the relative sibling path
 `../bond-api`, which made a sibling-free checkout unsyncable.
 
 Individual mission phases have their own thin CLIs: `scripts/brief.py`,

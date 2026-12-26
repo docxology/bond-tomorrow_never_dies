@@ -19,9 +19,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--package", default=None)
     args = parser.parse_args(argv)
     result = check_versioning(args.root, args.package)
-    for item in result["checks"]:
-        mark = {"pass": "PASS", "fail": "FAIL", "warn": "WARN"}.get(item["status"], item["status"].upper())
-        print(f"[{mark}] {item['check']}: {item['detail']}")
+    raw_checks = result.get("checks")
+    check_rows = (
+        [item for item in raw_checks if isinstance(item, dict)]
+        if isinstance(raw_checks, list)
+        else []
+    )
+    for item in check_rows:
+        status = str(item.get("status", ""))
+        mark = {"pass": "PASS", "fail": "FAIL", "warn": "WARN"}.get(
+            status, status.upper()
+        )
+        print(f"[{mark}] {item.get('check')}: {item.get('detail')}")
     print(f"version={result['version']} package={result['package']} ok={result['ok']}")
     return 0 if result["ok"] else 1
 
