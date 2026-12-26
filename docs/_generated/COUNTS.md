@@ -7,7 +7,7 @@ here or describe the gate instead.
 
 | Metric | Value | Command |
 |---|---|---|
-| Passing tests | 237 | `uv run pytest tests/ -q` |
+| Passing tests | 238 | `uv run pytest tests/ -q` |
 | Skipped / failed | 0 / 0 | `uv run pytest tests/ -q` |
 | Coverage (line + branch, `src/`) | 99.28% | `uv run pytest tests/ --cov=src` |
 | Required gate | ≥ 90% line + branch | `pyproject.toml` → `[tool.coverage.report] fail_under` |
@@ -18,9 +18,9 @@ here or describe the gate instead.
 | BOND gadgets | 9 | `src/tomorrow_never_dies/mission.py::GADGETS` |
 | Manuscript tokens generated | 90 | `manuscript_variables.generate_variables` |
 | Manuscript prose sections | 9 | `manuscript/[0-9]*.md` |
-| Output files regenerated | 16 | `find output -type f` after `z_generate_manuscript_variables.py` |
-| Recorded dependency copy | `vendor/bond-api: ok`, 0 findings | `uv run python scripts/vendor.py --check` |
-| Formatter scope (`src/ scripts/ tests/`) | 45 files already formatted | `uv run ruff format --check src/ scripts/ tests/` |
+| Output files regenerated | 17 (16 generator + mission sidecar) | `find output -type f` after generator and `scripts/execute.py` |
+| Recorded dependency copies | `vendor/bond-api: ok`, `vendor/bond-utilities: ok`, 0 findings | `uv run python scripts/vendor.py --check` |
+| Formatter scope (`src/ scripts/ tests/`) | 54 files already formatted | `uv run ruff format --check src/ scripts/ tests/` |
 
 The tokens grew from 87 to 90 in round 2 when the canonical scenario began
 reporting the Swerling-1 detection range and the Barker-13 detection range and
@@ -50,8 +50,7 @@ Per-module coverage at the measured run:
 | `media_manipulation.py` | 98.36% |
 | `manuscript_variables.py` | 100.00% |
 
-Measured 2026-12-24 on Python 3.15.2 (darwin, locked ruff 0.16.1 / mypy 2.3.0),
-CARVER canonical scenario, seed 7. The 2026-12-23 measurement this file
-previously carried was 228 tests at the same 99.28%; the remediation round
-added nine tests (render smoke, figure-parameter drift, Python-floor metadata,
-status-doc sync) and one scenario-kind guard in `figures.py`.
+Measured 2026-12-25 on Python 3.15.2 (darwin, locked ruff 0.16.1 / mypy 2.3.0),
+CARVER canonical scenario, seed 7. The 2026-12-24 measurement carried 237
+tests at the same 99.28%; this pass added the mission provenance-sidecar test
+and documented both vendored dependencies.

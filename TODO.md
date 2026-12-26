@@ -5,8 +5,8 @@ deterministic domain models arranged as three attack/counter pairs (media
 manipulation vs narrative control, stealth detection vs pulse compression, GPS
 denial vs GNSS integrity), one canonical seeded scenario that every published
 number reads from, a `bond_api` `MissionProvider` adapter, six figures, and a
-fully tokenized manuscript. **Verified state, re-measured 2026-12-24 (Python
-3.15.2, darwin) against the current gate: 237 passed, 0 failed, 0 skipped;
+fully tokenized manuscript. **Verified state, re-measured 2026-12-25 (Python
+3.15.2, darwin) against the current gate: 238 passed, 0 failed, 0 skipped;
 99.28% line+branch coverage over `src/` (1313 statements / 486 branches);
 `ruff check src/ scripts/ tests/`, `ruff format --check src/ scripts/ tests/`
 and `mypy src/ scripts/` all clean.**
@@ -43,7 +43,7 @@ a fixed interpreter, because `PYTHON_VERSION` is still read from
 
 ### Extension
 
-**E1 — persist mission provenance to a sidecar. [was blocked, now unblocked]**
+**E1 — persist mission provenance to a sidecar. [resolved 2026-12-25]**
 
 The previous TODO recorded this as "blocked on the shared sidecar contract,
 which is not this package's to define". That is no longer true and the entry
@@ -63,6 +63,13 @@ dependency belongs in `scripts/`, never in the pure core.
 `output/data/carver_mission.json`, and a test asserts the outcome's
 `provenance.input_hash` equals the persisted record's
 `provenance.input_hash`.
+
+*Resolved 2026-12-25:* `bond-utilities` is vendored byte-for-byte at
+`vendor/bond-utilities` (upstream `c2c0b4d5`), declared as a path dependency in
+`pyproject.toml`, and `scripts/execute.py` calls
+`record_provenance_outcome` with the canonical scenario inputs and a
+deterministic timestamp from `paper.date`. `tests/test_scripts_smoke.py`
+verifies the persisted `provenance.input_hash` equals the outcome hash.
 *Command:*
 ```bash
 uv sync --all-extras && uv run python scripts/execute.py \

@@ -54,6 +54,27 @@ def test_recon_with_goal_argument() -> None:
     assert "scan the theater" in result.stdout
 
 
+def test_execute_persists_bound_mission_provenance_sidecar() -> None:
+    result = run_script("execute.py")
+    assert result.returncode == 0, result.stderr
+    sidecar = PROJECT_ROOT / "output" / "data" / "carver_mission.json"
+    assert sidecar.is_file()
+    record = json.loads(sidecar.read_text(encoding="utf-8"))
+
+    from tomorrow_never_dies.mission import MissionProvider
+    from tomorrow_never_dies.scenario import SCENARIO_PARAMS, canonical_input_hash
+
+    provider = MissionProvider()
+    outcome = provider.execute(provider.plan(provider.brief()))
+    assert record["provenance"]["input_hash"] == outcome.provenance.input_hash
+    assert record["provenance"]["input_hash"] == canonical_input_hash()
+    assert record["parameters"] == SCENARIO_PARAMS
+    assert record["outcomes"]["steps_completed"] == outcome.results["steps_completed"]
+    assert record["mission_id"] == "carver"
+    assert record["codename"] == "CARVER"
+    assert record["started_at"] == "2026-08-04T00:00:00+00:00"
+
+
 def test_z_generate_manuscript_variables() -> None:
     result = run_script("z_generate_manuscript_variables.py")
     assert result.returncode == 0, result.stderr

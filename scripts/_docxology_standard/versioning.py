@@ -63,22 +63,33 @@ def citation_fields(root: Path) -> dict[str, bool]:
     """Report presence of the core citation metadata fields."""
     path = Path(root) / "CITATION.cff"
     if not path.is_file():
-        return {"title": False, "authors": False, "license": False, "repository-code": False}
+        return {
+            "title": False,
+            "authors": False,
+            "license": False,
+            "repository-code": False,
+        }
     text = path.read_text(encoding="utf-8")
     return {
         "title": bool(re.search(r"^title:\s*\S", text, re.MULTILINE)),
         "authors": bool(re.search(r"^authors:\s*$", text, re.MULTILINE)),
         "license": bool(re.search(r"^license:\s*\S", text, re.MULTILINE)),
-        "repository-code": bool(re.search(r"^repository-code:\s*\S", text, re.MULTILINE)),
+        "repository-code": bool(
+            re.search(r"^repository-code:\s*\S", text, re.MULTILINE)
+        ),
     }
 
 
-def package_version(root: Path, package: str | None = None) -> tuple[str | None, str | None]:
+def package_version(
+    root: Path, package: str | None = None
+) -> tuple[str | None, str | None]:
     """Return ``(package_name, version)`` for the first matching package."""
     src = Path(root) / "src"
     if not src.is_dir():
         return None, None
-    candidates = [src / package] if package else sorted(p for p in src.iterdir() if p.is_dir())
+    candidates = (
+        [src / package] if package else sorted(p for p in src.iterdir() if p.is_dir())
+    )
     for candidate in candidates:
         init = candidate / "__init__.py"
         if init.is_file():
@@ -108,7 +119,14 @@ def check_versioning(root: Path, package: str | None = None) -> dict[str, object
     root = Path(root).resolve()
     checks: list[dict[str, str]] = []
     recorded = pyproject_version(root)
-    checks.append(_check("versioning.pyproject", "required", bool(recorded), f"pyproject version: {recorded!r}"))
+    checks.append(
+        _check(
+            "versioning.pyproject",
+            "required",
+            bool(recorded),
+            f"pyproject version: {recorded!r}",
+        )
+    )
     checks.append(
         _check(
             "versioning.format",
@@ -129,13 +147,34 @@ def check_versioning(root: Path, package: str | None = None) -> dict[str, object
             )
         )
     else:
-        checks.append(_check("versioning.package", "recommended", False, "no src/<package>/__init__.py found"))
+        checks.append(
+            _check(
+                "versioning.package",
+                "recommended",
+                False,
+                "no src/<package>/__init__.py found",
+            )
+        )
 
     cited = citation_version(root)
-    checks.append(_check("versioning.citation", "required", cited == recorded, f"CITATION.cff version: {cited!r}"))
+    checks.append(
+        _check(
+            "versioning.citation",
+            "required",
+            cited == recorded,
+            f"CITATION.cff version: {cited!r}",
+        )
+    )
     fields = citation_fields(root)
     for key, present in fields.items():
-        checks.append(_check(f"versioning.citation.{key}", "required", present, f"CITATION.cff field {key!r}"))
+        checks.append(
+            _check(
+                f"versioning.citation.{key}",
+                "required",
+                present,
+                f"CITATION.cff field {key!r}",
+            )
+        )
 
     versions = changelog_versions(root)
     newest = versions[0] if versions else None
@@ -147,7 +186,11 @@ def check_versioning(root: Path, package: str | None = None) -> dict[str, object
             f"newest CHANGELOG release {newest!r} vs pyproject {recorded!r}",
         )
     )
-    changelog_text = (root / "CHANGELOG.md").read_text(encoding="utf-8") if (root / "CHANGELOG.md").is_file() else ""
+    changelog_text = (
+        (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        if (root / "CHANGELOG.md").is_file()
+        else ""
+    )
     checks.append(
         _check(
             "versioning.changelog.unreleased",

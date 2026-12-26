@@ -14,7 +14,9 @@ ROOTS = ["src/tomorrow_never_dies"]
 VERSION = "0.1.0"
 
 
-def _summary(node: ast.AST | None) -> str:
+def _summary(
+    node: ast.Module | ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | None,
+) -> str:
     doc = ast.get_docstring(node) if node is not None else None
     return doc.splitlines()[0].strip() if doc else ""
 
@@ -46,13 +48,17 @@ def _module_row(path: Path) -> list[str]:
     funcs = []
     classes = []
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith("_"):
+        if isinstance(
+            node, (ast.FunctionDef, ast.AsyncFunctionDef)
+        ) and not node.name.startswith("_"):
             funcs.append((node.name, _sig(node), _summary(node)))
         elif isinstance(node, ast.ClassDef) and not node.name.startswith("_"):
-            methods = []
-            for item in node.body:
-                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not item.name.startswith("_"):
-                    methods.append(item.name)
+            methods = [
+                item.name
+                for item in node.body
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and not item.name.startswith("_")
+            ]
             classes.append((node.name, _summary(node), methods))
     if classes:
         lines += ["| Class | Summary | Public methods |", "| --- | --- | --- |"]
@@ -89,12 +95,17 @@ def generate() -> str:
             for p in sorted(base.rglob("*.py")):
                 if "__pycache__" in p.parts:
                     continue
-                if any(part in {"tests", "test", "build", "dist", ".venv"} for part in p.parts):
+                if any(
+                    part in {"tests", "test", "build", "dist", ".venv"}
+                    for part in p.parts
+                ):
                     continue
                 paths.append(p)
     paths = sorted(set(paths))
     if not paths:
-        lines.append("_No Python source modules were discovered in the configured roots._")
+        lines.append(
+            "_No Python source modules were discovered in the configured roots._"
+        )
         lines.append("")
         return "\n".join(lines).rstrip() + "\n"
     for p in paths:
@@ -115,7 +126,10 @@ def main() -> int:
     content = generate()
     if args.check:
         if not INDEX.is_file() or INDEX.read_text(encoding="utf-8") != content:
-            print("docs/api/index.md is stale; run scripts/build_api_docs.py --write", flush=True)
+            print(
+                "docs/api/index.md is stale; run scripts/build_api_docs.py --write",
+                flush=True,
+            )
             return 1
         print("docs/api/index.md is current")
         return 0

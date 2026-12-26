@@ -34,7 +34,14 @@ DEFAULT_PROFILE: dict[str, object] = {
         "docs/manuscript/references.bib",
         "docs/api/README.md",
     ],
-    "required_directories": ["docs", "docs/manuscript", "docs/api", "docs/guides", "tests", ".github/workflows"],
+    "required_directories": [
+        "docs",
+        "docs/manuscript",
+        "docs/api",
+        "docs/guides",
+        "tests",
+        ".github/workflows",
+    ],
     "recommended_files": ["codemeta.json", "compliance_profile.yaml", "run.sh"],
     "tests": {"minimum_test_files": 1},
 }
@@ -54,9 +61,31 @@ def load_profile(root: Path) -> dict[str, object]:
     return profile
 
 
-def _check(checks: list[dict[str, str]], check_id: str, level: str, ok: bool, detail: str, section: str) -> None:
+def _check(
+    checks: list[dict[str, str]],
+    check_id: str,
+    level: str,
+    ok: bool,
+    detail: str,
+    section: str,
+) -> None:
     status = "pass" if ok else ("fail" if level == "required" else "warn")
-    checks.append({"id": check_id, "section": section, "level": level, "status": status, "detail": detail})
+    checks.append(
+        {
+            "id": check_id,
+            "section": section,
+            "level": level,
+            "status": status,
+            "detail": detail,
+        }
+    )
+
+
+def _string_list(value: object) -> list[str]:
+    """Return stringified entries when *value* is a list, else an empty list."""
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value]
 
 
 def _nonempty(path: Path) -> bool:
@@ -77,64 +106,204 @@ def _workflow_text(root: Path) -> str:
 def audit_repo(root: Path, package: str | None = None) -> dict[str, object]:
     """Audit *root* against the docxology public-repository standard."""
     original = Path(root)
-    display_name = original.name if original.name not in {"", ".", ".."} else original.resolve().name
+    display_name = (
+        original.name
+        if original.name not in {"", ".", ".."}
+        else original.resolve().name
+    )
     root = original.resolve()
     profile = load_profile(root)
     checks: list[dict[str, str]] = []
 
-    required_files = [str(item) for item in profile.get("required_files", [])]
-    for rel in required_files:
-        _check(checks, f"files.required.{rel}", "required", _nonempty(root / rel), rel, "files")
-    for rel in [str(item) for item in profile.get("required_directories", [])]:
-        _check(checks, f"dirs.required.{rel}", "required", (root / rel).is_dir(), rel, "layout")
-    for rel in [str(item) for item in profile.get("recommended_files", [])]:
-        _check(checks, f"files.recommended.{rel}", "recommended", _nonempty(root / rel), rel, "files")
+    for rel in _string_list(profile.get("required_files")):
+        _check(
+            checks,
+            f"files.required.{rel}",
+            "required",
+            _nonempty(root / rel),
+            rel,
+            "files",
+        )
+    for rel in _string_list(profile.get("required_directories")):
+        _check(
+            checks,
+            f"dirs.required.{rel}",
+            "required",
+            (root / rel).is_dir(),
+            rel,
+            "layout",
+        )
+    for rel in _string_list(profile.get("recommended_files")):
+        _check(
+            checks,
+            f"files.recommended.{rel}",
+            "recommended",
+            _nonempty(root / rel),
+            rel,
+            "files",
+        )
 
     tests_dir = root / "tests"
-    test_files = sorted(p for p in tests_dir.rglob("test_*.py") if p.is_file()) if tests_dir.is_dir() else []
-    test_files += sorted(p for p in tests_dir.rglob("*_test.py") if p.is_file()) if tests_dir.is_dir() else []
-    minimum = int((profile.get("tests") or {}).get("minimum_test_files", 1))
-    _check(checks, "tests.suite", "required", len(test_files) >= minimum, f"{len(test_files)} test file(s)", "tests")
+    test_files = (
+        sorted(p for p in tests_dir.rglob("test_*.py") if p.is_file())
+        if tests_dir.is_dir()
+        else []
+    )
+    test_files += (
+        sorted(p for p in tests_dir.rglob("*_test.py") if p.is_file())
+        if tests_dir.is_dir()
+        else []
+    )
+    tests_profile = profile.get("tests")
+    minimum = 1
+    if isinstance(tests_profile, dict) and isinstance(
+        tests_profile.get("minimum_test_files"), int
+    ):
+        minimum = tests_profile["minimum_test_files"]
+    _check(
+        checks,
+        "tests.suite",
+        "required",
+        len(test_files) >= minimum,
+        f"{len(test_files)} test file(s)",
+        "tests",
+    )
 
     workflow = _workflow_text(root)
-    _check(checks, "ci.workflow", "required", bool(workflow.strip()), ".github/workflows/*.yml", "ci")
-    ci_runs_tests = bool(re.search(r"pytest|uv run|npm test|pnpm test|run\.sh|make test|unittest", workflow))
-    _check(checks, "ci.runs-tests", "required", ci_runs_tests, "workflow invokes tests", "ci")
-    ci_checks_manuscript = bool(re.search(r"render_manuscript|check_manuscript|manuscript", workflow))
-    _check(checks, "ci.checks-manuscript", "recommended", ci_checks_manuscript, "workflow validates manuscript", "ci")
+    _check(
+        checks,
+        "ci.workflow",
+        "required",
+        bool(workflow.strip()),
+        ".github/workflows/*.yml",
+        "ci",
+    )
+    ci_runs_tests = bool(
+        re.search(
+            r"pytest|uv run|npm test|pnpm test|run\.sh|make test|unittest", workflow
+        )
+    )
+    _check(
+        checks,
+        "ci.runs-tests",
+        "required",
+        ci_runs_tests,
+        "workflow invokes tests",
+        "ci",
+    )
+    ci_checks_manuscript = bool(
+        re.search(r"render_manuscript|check_manuscript|manuscript", workflow)
+    )
+    _check(
+        checks,
+        "ci.checks-manuscript",
+        "recommended",
+        ci_checks_manuscript,
+        "workflow validates manuscript",
+        "ci",
+    )
 
-    guides = sorted((root / "docs" / "guides").glob("*.md")) if (root / "docs" / "guides").is_dir() else []
-    _check(checks, "docs.guides", "required", len(guides) >= 2, f"{len(guides)} guide(s)", "docs")
-    releases = sorted((root / "docs" / "releases").glob("*.md")) if (root / "docs" / "releases").is_dir() else []
-    _check(checks, "docs.releases", "recommended", bool(releases), f"{len(releases)} release note(s)", "docs")
+    guides = (
+        sorted((root / "docs" / "guides").glob("*.md"))
+        if (root / "docs" / "guides").is_dir()
+        else []
+    )
+    _check(
+        checks,
+        "docs.guides",
+        "required",
+        len(guides) >= 2,
+        f"{len(guides)} guide(s)",
+        "docs",
+    )
+    releases = (
+        sorted((root / "docs" / "releases").glob("*.md"))
+        if (root / "docs" / "releases").is_dir()
+        else []
+    )
+    _check(
+        checks,
+        "docs.releases",
+        "recommended",
+        bool(releases),
+        f"{len(releases)} release note(s)",
+        "docs",
+    )
 
-    readme = (root / "README.md").read_text(encoding="utf-8", errors="replace").lower() if _nonempty(root / "README.md") else ""
+    readme = (
+        (root / "README.md").read_text(encoding="utf-8", errors="replace").lower()
+        if _nonempty(root / "README.md")
+        else ""
+    )
     for token in ("docs/", "test", "license", "citation"):
-        _check(checks, f"readme.{token}", "required", token in readme, f"README mentions {token!r}", "docs")
+        _check(
+            checks,
+            f"readme.{token}",
+            "required",
+            token in readme,
+            f"README mentions {token!r}",
+            "docs",
+        )
 
     for item in validate_manuscript(root):
         level = "required" if item["level"] == "required" else "recommended"
-        _check(checks, item["check"], level, item["status"] == "pass", item["detail"], "manuscript")
-    for item in check_manuscript(root):
-        if item["check"].startswith("manuscript.render"):
-            _check(checks, item["check"], "recommended", item["status"] == "pass", item["detail"], "manuscript")
-
-    api_dir = root / "docs" / "api"
-    api_entries = [p for p in (api_dir / "README.md", api_dir / "index.md") if _nonempty(p)] if api_dir.is_dir() else []
-    _check(checks, "api.docs", "required", bool(api_entries), f"{len(api_entries)} API doc entr(ies)", "api")
-    api_index = api_dir / "index.md"
-    _check(checks, "api.index", "recommended", _nonempty(api_index), "docs/api/index.md generated index", "api")
-
-    versioning = check_versioning(root, package)
-    for item in versioning["checks"]:  # type: ignore[index]
         _check(
             checks,
-            str(item["check"]),
-            "required" if item["level"] == "required" else "recommended",
+            item["check"],
+            level,
             item["status"] == "pass",
-            str(item["detail"]),
-            "versioning",
+            item["detail"],
+            "manuscript",
         )
+    for item in check_manuscript(root):
+        if item["check"].startswith("manuscript.render"):
+            _check(
+                checks,
+                item["check"],
+                "recommended",
+                item["status"] == "pass",
+                item["detail"],
+                "manuscript",
+            )
+
+    api_dir = root / "docs" / "api"
+    api_entries = (
+        [p for p in (api_dir / "README.md", api_dir / "index.md") if _nonempty(p)]
+        if api_dir.is_dir()
+        else []
+    )
+    _check(
+        checks,
+        "api.docs",
+        "required",
+        bool(api_entries),
+        f"{len(api_entries)} API doc entr(ies)",
+        "api",
+    )
+    api_index = api_dir / "index.md"
+    _check(
+        checks,
+        "api.index",
+        "recommended",
+        _nonempty(api_index),
+        "docs/api/index.md generated index",
+        "api",
+    )
+
+    versioning = check_versioning(root, package)
+    versioning_checks = versioning.get("checks")
+    if isinstance(versioning_checks, list):
+        for item in versioning_checks:
+            if not isinstance(item, dict):
+                continue
+            _check(
+                checks,
+                str(item.get("check")),
+                "required" if item.get("level") == "required" else "recommended",
+                item.get("status") == "pass",
+                str(item.get("detail")),
+                "versioning",
+            )
 
     required = [c for c in checks if c["level"] == "required"]
     recommended = [c for c in checks if c["level"] == "recommended"]
@@ -179,14 +348,28 @@ def format_markdown(report: dict[str, object]) -> str:
         f"- Recommended: {score['recommended_passed']}/{score['recommended_total']} passed ({score['recommended_warnings']} warnings)",
         "",
     ]
-    for status, label in (("fail", "Failures (required)"), ("warn", "Warnings (recommended)")):
-        rows = [c for c in report["checks"] if c["status"] == status]
+    raw_checks = report.get("checks")
+    check_rows = (
+        [c for c in raw_checks if isinstance(c, dict)]
+        if isinstance(raw_checks, list)
+        else []
+    )
+    for status, label in (
+        ("fail", "Failures (required)"),
+        ("warn", "Warnings (recommended)"),
+    ):
+        rows = [c for c in check_rows if c.get("status") == status]
         if rows:
             lines.append(f"### {label}")
-            for item in rows:
-                lines.append(f"- `{item['id']}` — {item['detail']}")
+            lines.extend(
+                f"- `{item.get('id')}` — {item.get('detail')}" for item in rows
+            )
             lines.append("")
-    lines.append("All required checks passed." if report["ok"] else "Resolve required failures before release.")
+    lines.append(
+        "All required checks passed."
+        if report["ok"]
+        else "Resolve required failures before release."
+    )
     return "\n".join(lines)
 
 
@@ -200,7 +383,8 @@ def audit_fleet(base: Path) -> list[dict[str, object]]:
         if not candidate.is_dir():
             continue
         looks_like_repo = (candidate / ".git").exists() or (
-            (candidate / "README.md").is_file() and (candidate / "pyproject.toml").is_file()
+            (candidate / "README.md").is_file()
+            and (candidate / "pyproject.toml").is_file()
         )
         if looks_like_repo:
             reports.append(audit_repo(candidate))
