@@ -1,14 +1,12 @@
-"""Manuscript render smoke tests — issue #18.
+"""Check the CARVER manuscript's tracked and generated link targets.
 
-These bind the documented Pandoc + pandoc-crossref recipe and the relative
-figure links from both source (`docs/manuscript/`) and hydrated
-(`output/manuscript/`) trees. The Pandoc smoke check is skipped only when the
-two binaries are unavailable on the host; the link and recipe checks always
-run.
+The section checks always run. The Pandoc smoke test also exercises the
+source, committed snapshot and hydrated tree when both binaries are available.
 """
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -16,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MANUSCRIPT_DIR = PROJECT_ROOT / "docs" / "manuscript"
@@ -58,13 +57,24 @@ def _regenerate() -> None:
     assert result.returncode == 0, result.stderr
 
 
-def _assert_image_targets_resolve(root: Path) -> None:
-    targets: list[str] = []
-    for section in sorted(root.glob("[0-9]*.md")):
-        for target in _IMAGE_RE.findall(section.read_text(encoding="utf-8")):
-            targets.append(target)
-            assert (root / target).resolve().is_file(), f"{section.name}: {target}"
-    assert {Path(target).name for target in targets} == EXPECTED_FIGURES
+def _assert_asset_targets(sections: list[Path], root: Path) -> None:
+    """Resolve the actual Markdown targets from the directory of each document."""
+    figures = []
+    counts = []
+    for section in sections:
+        text = section.read_text(encoding="utf-8")
+        for link in _IMAGE_RE.findall(text):
+            target = (section.parent / link).resolve()
+            assert target.is_file(), f"{section.name}: {link}"
+            assert target.parent == root / "output" / "figures"
+            figures.append(target.name)
+        counts.extend(
+            (section.parent / link).resolve()
+            for link in re.findall(r"\]\(([^)\s]*COUNTS\.md)\)", text)
+        )
+    assert sorted(figures) == sorted(EXPECTED_FIGURES)
+    assert counts == [root / "docs" / "_generated" / "COUNTS.md"]
+    assert counts[0].is_file()
 
 
 def test_documented_render_uses_crossref_before_citeproc() -> None:
@@ -75,19 +85,84 @@ def test_documented_render_uses_crossref_before_citeproc() -> None:
 
 
 def test_figure_links_resolve_from_source_and_hydrated_manuscript() -> None:
-    _assert_image_targets_resolve(MANUSCRIPT_DIR)
     _regenerate()
-    _assert_image_targets_resolve(HYDRATED_DIR)
+    config = yaml.safe_load(
+        (MANUSCRIPT_DIR / "config.yaml").read_text(encoding="utf-8")
+    )
+    snapshot = [MANUSCRIPT_DIR / name for name in config["files"]]
+    sources = sorted(MANUSCRIPT_DIR.glob("[0-9]*.md"))
+    assert snapshot == [MANUSCRIPT_DIR / "resolved" / p.name for p in sources]
+    _assert_asset_targets(sources, PROJECT_ROOT)
+    _assert_asset_targets(snapshot, PROJECT_ROOT)
+    _assert_asset_targets([HYDRATED_DIR / p.name for p in sources], PROJECT_ROOT)
+
+
+def test_snapshot_refresh_check_and_combined_links(tmp_path: Path) -> None:
+    """Exercise the generator in isolation so no test rewrites tracked sections."""
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    generator = scripts / GENERATOR.name
+    shutil.copyfile(GENERATOR, generator)
+    shutil.copytree(
+        GENERATOR.parent / "_docxology_standard", scripts / "_docxology_standard"
+    )
+    source = shutil.copytree(MANUSCRIPT_DIR, tmp_path / "docs" / "manuscript")
+    counts = Path("docs/_generated/COUNTS.md")
+    (tmp_path / counts.parent).mkdir()
+    shutil.copyfile(PROJECT_ROOT / counts, tmp_path / counts)
+
+    def run(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(generator), *args],
+            cwd=tmp_path,
+            env={**os.environ, "PYTHONPATH": str(PROJECT_ROOT / "src")},
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+
+    snapshot = source / "resolved"
+    results = snapshot / "03_results.md"
+    results.write_text("stale", encoding="utf-8")
+    ordinary = run()
+    assert ordinary.returncode == 0, ordinary.stderr
+    assert results.read_text(encoding="utf-8") == "stale"
+    stale = run("--check-snapshot")
+    assert stale.returncode == 1 and results.name in stale.stderr
+    assert results.read_text(encoding="utf-8") == "stale"
+    refresh = run("--write-snapshot")
+    assert refresh.returncode == 0, refresh.stderr
+    verified = run("--check-snapshot")
+    assert verified.returncode == 0, verified.stderr
+    _assert_asset_targets(sorted(snapshot.glob("[0-9]*.md")), tmp_path)
+
+    renderer = PROJECT_ROOT / "scripts" / "render_manuscript.py"
+    build = tmp_path / "output" / "manuscript"
+    subprocess.run(
+        [
+            sys.executable,
+            str(renderer),
+            "--root",
+            str(tmp_path),
+            "--formats",
+            "md",
+        ],
+        check=True,
+        timeout=120,
+    )
+    _assert_asset_targets([build / "_combined_manuscript.md"], tmp_path)
 
 
 @pytest.mark.skipif(
     not _PANDOC_AVAILABLE,
     reason="pandoc and pandoc-crossref are required for the render smoke check",
 )
-def test_manuscript_renders_cleanly_from_both_locations() -> None:
+def test_manuscript_renders_cleanly_from_all_locations() -> None:
     _regenerate()
     for directory, metadata, bibliography in (
         (MANUSCRIPT_DIR, "config.yaml", "references.bib"),
+        (MANUSCRIPT_DIR / "resolved", "../config.yaml", "../references.bib"),
         (
             HYDRATED_DIR,
             "../../docs/manuscript/config.yaml",

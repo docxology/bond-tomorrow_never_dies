@@ -75,5 +75,24 @@ The numbered `{{TOKEN}}` sources remain the canonical authoring inputs for the
 repository's hydration pipeline (`scripts/z_generate_manuscript_variables.py`).
 The resolved snapshot under `resolved/` is listed in `config.yaml` for the
 docxology public-repository standard validator and renderer, so the manuscript
-validates without unresolved template tokens.
+validates without unresolved template tokens. The ordinary generation command
+only updates `output/`. To refresh the committed sections, use the interpreter
+selected by [the project](../../.python-version) because the manuscript
+records `PYTHON_VERSION`.
+
+```bash
+uv run --frozen python scripts/z_generate_manuscript_variables.py --write-snapshot
+uv run --frozen python scripts/z_generate_manuscript_variables.py --check-snapshot
+```
+
+The first command regenerates figures and both section trees from the
+numbered sources. The second compares snapshot bytes without writing files.
+Review any obsolete snapshot filenames separately. The generator never
+deletes a section.
+
+From `resolved/` the six images point into `../../../output/figures/`.
+Run the ordinary generation command before viewing figures on a fresh
+checkout. The counts link points to
+[the tracked measurements](../_generated/COUNTS.md). The standard renderer
+rebases these links again when it combines sections in another directory.
 

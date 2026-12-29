@@ -6,6 +6,12 @@ All notable changes to `compliance-bond-tomorrow_never_dies` are documented here
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed six figure links and the measurement link in the committed CARVER
+  manuscript. Snapshot regeneration and verification are explicit, and the
+  combined manuscript retains the same link targets.
+
 ## [2026.12.29] (planned)
 
 ### Fixed
