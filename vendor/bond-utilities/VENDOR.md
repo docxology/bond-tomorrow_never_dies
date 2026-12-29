@@ -9,7 +9,7 @@ moment that stops being true.
 | --- | --- |
 | Upstream | `docxology/bond-utilities` |
 | Commit | `c2c0b4d50f97d2bff88cec354908d2727da21fee` |
-| Copied | 36 files — `src/bond_utilities/**` plus `LICENSE`, `README.md`, `pyproject.toml` |
+| Copied | 14 files — `src/bond_utilities/**` plus `LICENSE`, `README.md`, `pyproject.toml` |
 | Not copied | upstream `tests/`, `docs/`, `uv.lock`, and CI configuration |
 
 **Why it is here.** The package is not installable from an index, and the

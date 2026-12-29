@@ -35,7 +35,7 @@ installed.
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "2026.12.29"
 
 #: BOND film identity and mission codename (single source of truth).
 MANUSCRIPT_IDENTITY = "Tomorrow Never Dies"
