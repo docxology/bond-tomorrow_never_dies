@@ -4,7 +4,7 @@
   "name": "tomorrow_never_dies — CARVER: Special-Agent Mission Software",
   "codeRepository": "https://github.com/docxology/bond-tomorrow_never_dies",
   "dateCreated": "2026-08-04",
-  "dateModified": "2026-10-25",
+  "dateModified": "2026-12-29",
   "author": [
     {
       "@type": "Person",
@@ -30,5 +30,5 @@
     "url": "https://www.python.org/"
   },
   "runtimePlatform": "Python 3.11+",
-  "softwareVersion": "0.1.0"
+  "softwareVersion": "2026.12.29"
 }

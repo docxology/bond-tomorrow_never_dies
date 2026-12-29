@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tomorrow_never_dies"
-version = "0.1.0"
+version = "2026.12.29"
 license = {text = "MIT"}
 description = "CARVER — disinformation propagation, stealth-vessel detection, and GPS-denial impact analysis (Tomorrow Never Dies, 1997)"
 authors = [

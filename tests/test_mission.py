@@ -100,7 +100,7 @@ def test_execute() -> None:
     assert outcome.provenance.seed == 7
     assert outcome.provenance.wall_time_s == 0.0
     assert outcome.provenance.input_hash == canonical_input_hash()
-    assert outcome.provenance.package_version == "0.1.0"
+    assert outcome.provenance.package_version == "2026.12.29"
 
 
 def test_execute_deterministic() -> None:

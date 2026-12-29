@@ -46,7 +46,7 @@ regeneration, so the setup can never describe a run that did not happen.
 
 ## Software environment
 
-* Package: Tomorrow Never Dies: CARVER — Special-Agent Mission Software, version 0.1.0, maintained by
+* Package: Tomorrow Never Dies: CARVER — Special-Agent Mission Software, version 2026.12.29, maintained by
   Daniel Ari Friedman.
 * Python: 3.15.2.
 * Determinism: fixed seed 7; no wall-clock anywhere in the
