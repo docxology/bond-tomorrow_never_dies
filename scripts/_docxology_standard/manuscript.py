@@ -55,6 +55,16 @@ def manuscript_dir(root: Path) -> Path:
     return Path(root).resolve() / MANUSCRIPT_DIR
 
 
+def rebase_section_links(text: str, source: Path, destination: Path) -> str:
+    """Keep parent-relative Markdown links pointing at the same files on relocation."""
+
+    def relative_target(match: re.Match[str]) -> str:
+        target = source / match.group(0)
+        return Path(os.path.relpath(target, destination)).as_posix()
+
+    return re.sub(r"(?<=\]\()\.\./[^\s()]+(?=\))", relative_target, text)
+
+
 def load_config(root: Path) -> dict[str, object]:
     """Load ``docs/manuscript/config.yaml`` and return its mapping."""
     config_path = manuscript_dir(root) / "config.yaml"
@@ -307,7 +317,12 @@ def render_manuscript(
     out = (Path(output_dir) if output_dir else root / DEFAULT_OUTPUT_DIR).resolve()
     out.mkdir(parents=True, exist_ok=True)
     combined = (
-        "\n\n".join((base / name).read_text(encoding="utf-8").strip() for name in names)
+        "\n\n".join(
+            rebase_section_links(
+                section.read_text(encoding="utf-8").strip(), section.parent, out
+            )
+            for section in (base / name for name in names)
+        )
         + "\n"
     )
     combined_path = out / "_combined_manuscript.md"
